@@ -41,7 +41,7 @@ export function PropertyCard({ property, featured = false }: PropertyCardProps) 
                             <span className="material-icons text-lg">bathtub</span> {property.baths} Baths
                         </div>
                         <div className="flex items-center gap-2 text-nordic-muted text-sm">
-                            <span className="material-icons text-lg">square_foot</span> {property.area.toLocaleString()} m²
+                            <span className="material-icons text-lg">square_foot</span> {property.area} m²
                         </div>
                     </div>
                 </div>
