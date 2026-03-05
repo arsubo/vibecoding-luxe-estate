@@ -20,6 +20,13 @@ function mapRow(row: any): Property {
         images: row.images ?? [],
         lat: row.lat ? Number(row.lat) : 37.4419,
         lng: row.lng ? Number(row.lng) : -122.1430,
+        garage: row.garage ?? 2,
+        description: row.description,
+        amenities: row.amenities ?? [],
+        agentName: row.agent_name,
+        agentPhoto: row.agent_photo,
+        agentPhone: row.agent_phone,
+        agentEmail: row.agent_email,
     };
 }
 

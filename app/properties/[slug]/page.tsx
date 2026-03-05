@@ -60,9 +60,9 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                             <div className="h-px bg-slate-100 my-6"></div>
 
                             <div className="flex items-center gap-4 mb-6">
-                                <img alt="Sarah Jenkins" className="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4TxUmdQRb2VMjuaNxLEwLorv_dgHzoET2_wL5toSvew6nhtziaR3DX-U69DBN7J74yO6oKokpw8tqEFutJf13MeXghCy7FwZuAxnoJel6FYcKeCRUVinpZtrNnkZvXd-MY5_2MAtRD7JP5BieHixfCaeAPW04jm-y-nvF3HIrwcZ_HRDk_MrNP5WiPV3u9zNrEgM-SQoWGh4xLVSV444aZAbVl03mjjsW5WBpIeodCyqJxprTDp6Q157D06VxcdUSCf-l9UKQT-w" />
+                                <img alt={property.agentName || "Agent"} className="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm" src={property.agentPhoto || "https://lh3.googleusercontent.com/aida-public/AB6AXuD4TxUmdQRb2VMjuaNxLEwLorv_dgHzoET2_wL5toSvew6nhtziaR3DX-U69DBN7J74yO6oKokpw8tqEFutJf13MeXghCy7FwZuAxnoJel6FYcKeCRUVinpZtrNnkZvXd-MY5_2MAtRD7JP5BieHixfCaeAPW04jm-y-nvF3HIrwcZ_HRDk_MrNP5WiPV3u9zNrEgM-SQoWGh4xLVSV444aZAbVl03mjjsW5WBpIeodCyqJxprTDp6Q157D06VxcdUSCf-l9UKQT-w"} />
                                 <div>
-                                    <h3 className="font-semibold text-nordic">Sarah Jenkins</h3>
+                                    <h3 className="font-semibold text-nordic">{property.agentName || "Sarah Jenkins"}</h3>
                                     <div className="flex items-center gap-1 text-xs text-mosque font-medium">
                                         <span className="material-icons text-[14px]">star</span>
                                         <span>Top Rated Agent</span>
@@ -77,6 +77,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                                     </button>
                                 </div>
                             </div>
+
 
                             <div className="space-y-3">
                                 <button className="w-full bg-mosque hover:bg-primary-hover text-white py-4 px-6 rounded-lg font-medium transition-all shadow-lg shadow-mosque/20 flex items-center justify-center gap-2 group">
@@ -121,7 +122,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                             </div>
                             <div className="flex flex-col items-center justify-center p-4 bg-mosque/5 rounded-lg border border-mosque/10">
                                 <span className="material-icons text-mosque text-2xl mb-2">directions_car</span>
-                                <span className="text-xl font-bold text-nordic">2</span>
+                                <span className="text-xl font-bold text-nordic">{property.garage ?? 2}</span>
                                 <span className="text-xs uppercase tracking-wider text-nordic/50">Garage</span>
                             </div>
                         </div>
@@ -131,10 +132,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                         <h2 className="text-lg font-semibold mb-4 text-nordic">About this home</h2>
                         <div className="prose prose-slate max-w-none text-nordic/70 leading-relaxed">
                             <p className="mb-4">
-                                Experience modern luxury in this architecturally stunning home located in the heart of {property.location.split(',')[0]}. Designed with an emphasis on indoor-outdoor living, the residence features floor-to-ceiling glass walls that flood the interiors with natural light.
-                            </p>
-                            <p>
-                                The open-concept kitchen is equipped with top-of-the-line appliances and custom cabinetry, perfect for culinary enthusiasts. Retreat to the primary suite, a sanctuary of relaxation with a spa-inspired bath and private balcony.
+                                {property.description || `Experience modern luxury in this architecturally stunning home located in the heart of ${property.location.split(',')[0]}. Designed with an emphasis on indoor-outdoor living, the residence features floor-to-ceiling glass walls that flood the interiors with natural light.`}
                             </p>
                         </div>
                         <button className="mt-4 text-mosque font-semibold text-sm flex items-center gap-1 hover:gap-2 transition-all">
@@ -146,30 +144,15 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                     <div className="bg-white p-8 rounded-xl shadow-sm border border-mosque/5">
                         <h2 className="text-lg font-semibold mb-6 text-nordic">Amenities</h2>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8">
-                            <div className="flex items-center gap-3 text-nordic/70">
-                                <span className="material-icons text-mosque/60 text-sm">check_circle</span>
-                                <span>Smart Home System</span>
-                            </div>
-                            <div className="flex items-center gap-3 text-nordic/70">
-                                <span className="material-icons text-mosque/60 text-sm">check_circle</span>
-                                <span>Swimming Pool</span>
-                            </div>
-                            <div className="flex items-center gap-3 text-nordic/70">
-                                <span className="material-icons text-mosque/60 text-sm">check_circle</span>
-                                <span>Central Heating &amp; Cooling</span>
-                            </div>
-                            <div className="flex items-center gap-3 text-nordic/70">
-                                <span className="material-icons text-mosque/60 text-sm">check_circle</span>
-                                <span>Electric Vehicle Charging</span>
-                            </div>
-                            <div className="flex items-center gap-3 text-nordic/70">
-                                <span className="material-icons text-mosque/60 text-sm">check_circle</span>
-                                <span>Private Gym</span>
-                            </div>
-                            <div className="flex items-center gap-3 text-nordic/70">
-                                <span className="material-icons text-mosque/60 text-sm">check_circle</span>
-                                <span>Wine Cellar</span>
-                            </div>
+                            {(property.amenities && property.amenities.length > 0 ? property.amenities : [
+                                'Smart Home System', 'Swimming Pool', 'Central Heating & Cooling',
+                                'Electric Vehicle Charging', 'Private Gym', 'Wine Cellar'
+                            ]).map((amenity, idx) => (
+                                <div key={idx} className="flex items-center gap-3 text-nordic/70">
+                                    <span className="material-icons text-mosque/60 text-sm">check_circle</span>
+                                    <span>{amenity}</span>
+                                </div>
+                            ))}
                         </div>
                     </div>
 

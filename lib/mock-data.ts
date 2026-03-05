@@ -16,6 +16,13 @@ export interface Property {
     images?: string[];
     lat?: number;
     lng?: number;
+    garage?: number;
+    description?: string;
+    amenities?: string[];
+    agentName?: string;
+    agentPhoto?: string;
+    agentPhone?: string;
+    agentEmail?: string;
 }
 
 export const featuredProperties: Property[] = [
