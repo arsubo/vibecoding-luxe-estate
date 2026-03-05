@@ -14,9 +14,12 @@ function mapRow(row: any): Property {
         beds: row.beds,
         baths: Number(row.baths),
         area: Number(row.area),
-        imageUrl: row.image_url,
         badge: row.badge ?? undefined,
         isFeatured: row.is_featured,
+        slug: row.slug,
+        images: row.images ?? [],
+        lat: row.lat ? Number(row.lat) : 37.4419,
+        lng: row.lng ? Number(row.lng) : -122.1430,
     };
 }
 
@@ -70,4 +73,19 @@ export async function getNewProperties(
         totalPages,
         currentPage: page,
     };
+}
+
+export async function getPropertyBySlug(slug: string): Promise<Property | null> {
+    const { data, error } = await supabase
+        .from('properties')
+        .select('*')
+        .eq('slug', slug)
+        .single();
+
+    if (error) {
+        console.error('Error fetching property by slug:', error);
+        return null;
+    }
+
+    return data ? mapRow(data) : null;
 }
