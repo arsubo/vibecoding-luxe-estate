@@ -16,10 +16,16 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html,
   body {
     background-color: var(--color-background-light);
     color: var(--color-nordic-dark);
     font-family: var(--font-display);
+    color-scheme: light;
   }
 }
 
