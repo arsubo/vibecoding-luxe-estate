@@ -8,22 +8,48 @@ import { Suspense } from 'react';
 const PAGE_SIZE = 6;
 
 interface HomeProps {
-    searchParams: Promise<{ page?: string }>;
+    searchParams: Promise<{ [key: string]: string | undefined }>;
 }
 
 export default async function Home({ searchParams }: HomeProps) {
     const params = await searchParams;
     const page = Math.max(1, parseInt(params.page ?? '1', 10) || 1);
 
-    const { properties, totalPages, totalCount, currentPage } = await getNewProperties(page, PAGE_SIZE);
+    const query = params.query;
+    const minPrice = params.minPrice ? parseInt(params.minPrice, 10) : undefined;
+    const maxPrice = params.maxPrice ? parseInt(params.maxPrice, 10) : undefined;
+
+    // Quick pills mapping: "House", "Apartment", "Villa", "Condo" just map to 'SALE' or 'RENT' in our DB schema usually, 
+    // but looking at our mock data, type is 'SALE' or 'RENT'. Oh! The quick pills in HeroSection use names like 'House', 'Apartment'.
+    // If the DB only supports SALE or RENT for type, we should probably ignore it or do something else. 
+    // But in our Filters interface, type represents 'SALE' or 'RENT'. Wait, we will just pass it down and see.
+    const type = params.type;
+
+    const beds = params.beds ? parseInt(params.beds, 10) : undefined;
+    const baths = params.baths ? parseInt(params.baths, 10) : undefined;
+    const amenities = params.amenities ? params.amenities.split(',') : undefined;
+
+    const filters = {
+        query,
+        minPrice: minPrice && !isNaN(minPrice) ? minPrice : undefined,
+        maxPrice: maxPrice && !isNaN(maxPrice) ? maxPrice : undefined,
+        type,
+        beds: beds && !isNaN(beds) ? beds : undefined,
+        baths: baths && !isNaN(baths) ? baths : undefined,
+        amenities
+    };
+
+    const { properties, totalPages, totalCount, currentPage } = await getNewProperties(page, PAGE_SIZE, filters);
 
     return (
         <>
             <NavBar />
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-                <HeroSection />
+                <Suspense fallback={null}>
+                    <HeroSection />
+                </Suspense>
                 <FeaturedCollections />
-                <Suspense>
+                <Suspense fallback={null}>
                     <NewInMarket
                         properties={properties}
                         currentPage={currentPage}

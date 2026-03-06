@@ -1,0 +1,270 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+
+interface FilterModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+}
+
+export function FilterModal({ isOpen, onClose }: FilterModalProps) {
+    const router = useRouter();
+    const searchParams = useSearchParams();
+
+    // prevent body from scrolling when modal is open
+    useEffect(() => {
+        if (isOpen) {
+            document.body.style.overflow = 'hidden';
+            // Sync state with url when opening
+            setLocation(searchParams.get('query') || '');
+            setMinPrice(searchParams.get('minPrice') || '');
+            setMaxPrice(searchParams.get('maxPrice') || '');
+            setPropertyType(searchParams.get('type') || 'Any Type');
+            setBeds(Number(searchParams.get('beds')) || 0);
+            setBaths(Number(searchParams.get('baths')) || 0);
+            setAmenities(searchParams.get('amenities')?.split(',').filter(Boolean) || []);
+        } else {
+            document.body.style.overflow = 'unset';
+        }
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
+    }, [isOpen, searchParams]);
+
+    const [location, setLocation] = useState('');
+    const [minPrice, setMinPrice] = useState('');
+    const [maxPrice, setMaxPrice] = useState('');
+    const [propertyType, setPropertyType] = useState('Any Type');
+    const [beds, setBeds] = useState(0);
+    const [baths, setBaths] = useState(0);
+    const [amenities, setAmenities] = useState<string[]>([]);
+
+    const toggleAmenity = (amenity: string) => {
+        setAmenities(prev =>
+            prev.includes(amenity) ? prev.filter(a => a !== amenity) : [...prev, amenity]
+        );
+    };
+
+    const handleApply = () => {
+        const params = new URLSearchParams(searchParams.toString());
+        if (location) params.set('query', location); else params.delete('query');
+        if (minPrice) params.set('minPrice', minPrice); else params.delete('minPrice');
+        if (maxPrice) params.set('maxPrice', maxPrice); else params.delete('maxPrice');
+        if (propertyType && propertyType !== 'Any Type') params.set('type', propertyType); else params.delete('type');
+        if (beds > 0) params.set('beds', beds.toString()); else params.delete('beds');
+        if (baths > 0) params.set('baths', baths.toString()); else params.delete('baths');
+        if (amenities.length > 0) params.set('amenities', amenities.join(',')); else params.delete('amenities');
+
+        params.delete('page'); // Reset pagination on new filter
+
+        router.push(`/?${params.toString()}`);
+        onClose();
+    };
+
+    const handleClear = () => {
+        setLocation('');
+        setMinPrice('');
+        setMaxPrice('');
+        setPropertyType('Any Type');
+        setBeds(0);
+        setBaths(0);
+        setAmenities([]);
+    };
+
+    if (!isOpen) return null;
+
+    const availableAmenities = [
+        { id: 'Swimming Pool', icon: 'pool' },
+        { id: 'Gym', icon: 'fitness_center' },
+        { id: 'Parking', icon: 'local_parking' },
+        { id: 'Air Conditioning', icon: 'ac_unit' },
+        { id: 'High-speed Wifi', icon: 'wifi' },
+        { id: 'Patio / Terrace', icon: 'deck' },
+    ];
+
+    // Helper for formatting prices
+    const formatPrice = (val: string) => {
+        if (!val) return '';
+        const number = parseInt(val.replace(/,/g, ''), 10);
+        if (isNaN(number)) return val;
+        return number.toLocaleString();
+    };
+
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
+            <main className="relative w-full max-w-2xl bg-white rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                <header className="px-8 py-6 border-b border-gray-100 flex justify-between items-center bg-white sticky top-0 z-30">
+                    <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Filters</h1>
+                    <button onClick={onClose} className="p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-500">
+                        <span className="material-icons">close</span>
+                    </button>
+                </header>
+
+                <div className="flex-1 overflow-y-auto no-scrollbar p-8 space-y-10">
+                    <section>
+                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Location</label>
+                        <div className="relative group">
+                            <span className="material-icons absolute left-4 top-3.5 text-gray-400 group-focus-within:text-mosque transition-colors">location_on</span>
+                            <input
+                                className="w-full pl-12 pr-4 py-3 bg-gray-50 border-0 rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-mosque focus:bg-white transition-all shadow-sm"
+                                placeholder="City, neighborhood, or address"
+                                type="text"
+                                value={location}
+                                onChange={(e) => setLocation(e.target.value)}
+                            />
+                        </div>
+                    </section>
+
+                    <section>
+                        <div className="flex justify-between items-end mb-4">
+                            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider">Price Range</label>
+                            <span className="text-sm font-medium text-mosque">Select Range</span>
+                        </div>
+
+                        {/* Custom Fake Slider Visual */}
+                        <div className="relative h-12 flex items-center mb-6 px-2">
+                            <div className="absolute w-full h-1 bg-gray-200 rounded-full overflow-hidden">
+                                <div className="h-full bg-mosque w-1/3 ml-[20%]"></div>
+                            </div>
+                            <div className="absolute left-[20%] w-6 h-6 bg-white border-2 border-mosque rounded-full shadow-md cursor-pointer hover:scale-110 transition-transform -ml-3 z-10"></div>
+                            <div className="absolute left-[53%] w-6 h-6 bg-white border-2 border-mosque rounded-full shadow-md cursor-pointer hover:scale-110 transition-transform -ml-3 z-10"></div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="bg-gray-50 p-3 rounded-lg border border-transparent focus-within:border-mosque/30 transition-colors">
+                                <label className="block text-[10px] text-gray-500 uppercase font-medium mb-1">Min Price</label>
+                                <div className="flex items-center">
+                                    <span className="text-gray-400 mr-1">$</span>
+                                    <input
+                                        className="w-full bg-transparent border-0 p-0 text-gray-900 font-medium focus:ring-0 text-sm"
+                                        type="text"
+                                        placeholder="0"
+                                        value={formatPrice(minPrice)}
+                                        onChange={(e) => setMinPrice(e.target.value.replace(/,/g, ''))}
+                                    />
+                                </div>
+                            </div>
+                            <div className="bg-gray-50 p-3 rounded-lg border border-transparent focus-within:border-mosque/30 transition-colors">
+                                <label className="block text-[10px] text-gray-500 uppercase font-medium mb-1">Max Price</label>
+                                <div className="flex items-center">
+                                    <span className="text-gray-400 mr-1">$</span>
+                                    <input
+                                        className="w-full bg-transparent border-0 p-0 text-gray-900 font-medium focus:ring-0 text-sm"
+                                        type="text"
+                                        placeholder="Any"
+                                        value={formatPrice(maxPrice)}
+                                        onChange={(e) => setMaxPrice(e.target.value.replace(/,/g, ''))}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div className="space-y-3">
+                            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider">Property Type</label>
+                            <div className="relative">
+                                <select
+                                    className="w-full bg-gray-50 border-0 rounded-lg py-3 pl-4 pr-10 text-gray-900 appearance-none focus:ring-2 focus:ring-mosque cursor-pointer"
+                                    value={propertyType}
+                                    onChange={(e) => setPropertyType(e.target.value)}
+                                >
+                                    <option>Any Type</option>
+                                    <option>House</option>
+                                    <option>Apartment</option>
+                                    <option>Condo</option>
+                                    <option>Townhouse</option>
+                                    <option value="SALE">For Sale</option>
+                                    <option value="RENT">For Rent</option>
+                                </select>
+                                <span className="material-icons absolute right-3 top-3 text-gray-400 pointer-events-none">expand_more</span>
+                            </div>
+                        </div>
+
+                        <div className="space-y-4">
+                            <div className="flex justify-between items-center">
+                                <span className="text-sm font-medium text-gray-900">Bedrooms</span>
+                                <div className="flex items-center space-x-3 bg-gray-50 rounded-full p-1">
+                                    <button
+                                        onClick={() => setBeds(Math.max(0, beds - 1))}
+                                        className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-500 hover:text-mosque disabled:opacity-50 transition-colors"
+                                    >
+                                        <span className="material-icons text-base">remove</span>
+                                    </button>
+                                    <span className="text-sm font-semibold w-6 text-center">{beds > 0 ? `${beds}+` : 'Any'}</span>
+                                    <button
+                                        onClick={() => setBeds(beds + 1)}
+                                        className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-mosque hover:bg-mosque hover:text-white transition-colors"
+                                    >
+                                        <span className="material-icons text-base">add</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="flex justify-between items-center">
+                                <span className="text-sm font-medium text-gray-900">Bathrooms</span>
+                                <div className="flex items-center space-x-3 bg-gray-50 rounded-full p-1">
+                                    <button
+                                        onClick={() => setBaths(Math.max(0, baths - 1))}
+                                        className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-500 hover:text-mosque transition-colors"
+                                    >
+                                        <span className="material-icons text-base">remove</span>
+                                    </button>
+                                    <span className="text-sm font-semibold w-6 text-center">{baths > 0 ? `${baths}+` : 'Any'}</span>
+                                    <button
+                                        onClick={() => setBaths(baths + 1)}
+                                        className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-mosque hover:bg-mosque hover:text-white transition-colors"
+                                    >
+                                        <span className="material-icons text-base">add</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section>
+                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">Amenities &amp; Features</label>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            {availableAmenities.map(amenity => {
+                                const isActive = amenities.includes(amenity.id);
+                                return (
+                                    <label key={amenity.id} className="cursor-pointer group relative">
+                                        <input
+                                            type="checkbox"
+                                            className="peer sr-only"
+                                            checked={isActive}
+                                            onChange={() => toggleAmenity(amenity.id)}
+                                        />
+                                        <div className={`h-full px-4 py-3 rounded-lg border text-sm flex items-center justify-center gap-2 transition-all ${isActive
+                                            ? 'border-mosque bg-mosque/5 text-mosque font-medium'
+                                            : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                                            }`}>
+                                            <span className={`material-icons text-lg ${isActive ? '' : 'text-gray-400 group-hover:text-gray-500'}`}>
+                                                {amenity.icon}
+                                            </span>
+                                            {amenity.id}
+                                        </div>
+                                        {isActive && (
+                                            <div className="absolute top-2 right-2 w-2 h-2 bg-mosque rounded-full"></div>
+                                        )}
+                                    </label>
+                                );
+                            })}
+                        </div>
+                    </section>
+                </div>
+
+                <footer className="bg-white border-t border-gray-100 px-8 py-6 sticky bottom-0 z-30 flex items-center justify-between">
+                    <button onClick={handleClear} className="text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors underline decoration-gray-300 underline-offset-4">
+                        Clear all filters
+                    </button>
+                    <button onClick={handleApply} className="bg-mosque hover:bg-mosque/90 text-white px-8 py-3 rounded-lg font-medium shadow-lg shadow-mosque/30 transition-all hover:shadow-mosque/40 flex items-center gap-2 transform active:scale-95">
+                        Apply Filters
+                        <span className="material-icons text-sm">arrow_forward</span>
+                    </button>
+                </footer>
+            </main>
+        </div>
+    );
+}

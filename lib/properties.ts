@@ -45,6 +45,16 @@ export async function getFeaturedProperties(): Promise<Property[]> {
     return (data ?? []).map(mapRow);
 }
 
+export interface PropertyFilters {
+    query?: string;
+    minPrice?: number;
+    maxPrice?: number;
+    type?: string;
+    beds?: number;
+    baths?: number;
+    amenities?: string[];
+}
+
 export interface PaginatedProperties {
     properties: Property[];
     totalCount: number;
@@ -54,20 +64,55 @@ export interface PaginatedProperties {
 
 export async function getNewProperties(
     page: number = 1,
-    pageSize: number = 6
+    pageSize: number = 6,
+    filters?: PropertyFilters
 ): Promise<PaginatedProperties> {
     const from = (page - 1) * pageSize;
     const to = from + pageSize - 1;
 
-    const { data, count, error } = await supabase
+    let query = supabase
         .from('properties')
         .select('*', { count: 'exact' })
-        .eq('is_featured', false)
+        .eq('is_featured', false);
+
+    if (filters) {
+        if (filters.query) {
+            // Search either location or title
+            query = query.or(`location.ilike.%${filters.query}%,title.ilike.%${filters.query}%`);
+        }
+        if (filters.minPrice !== undefined) {
+            query = query.gte('price', filters.minPrice);
+        }
+        if (filters.maxPrice !== undefined) {
+            query = query.lte('price', filters.maxPrice);
+        }
+        if (filters.type) {
+            // Check if it matches the property_type enum
+            if (filters.type === 'SALE' || filters.type === 'RENT') {
+                query = query.eq('type', filters.type);
+            } else if (filters.type !== 'Any Type') {
+                // Fallback for "House", "Apartment", "Villa", "Condo"
+                query = query.ilike('title', `%${filters.type}%`);
+            }
+        }
+        if (filters.beds !== undefined && filters.beds > 0) {
+            query = query.gte('beds', filters.beds);
+        }
+        if (filters.baths !== undefined && filters.baths > 0) {
+            query = query.gte('baths', filters.baths);
+        }
+        if (filters.amenities && filters.amenities.length > 0) {
+            query = query.contains('amenities', filters.amenities);
+        }
+    }
+
+    // Modifiers must be applied AFTER filters
+    const { data, count, error } = await query
         .order('created_at', { ascending: true })
         .range(from, to);
 
     if (error) {
-        console.error('Error fetching new properties:', error);
+        console.error('Error fetching new properties:', error.message, error.details, error.hint, error);
         return { properties: [], totalCount: 0, totalPages: 0, currentPage: page };
     }
 
