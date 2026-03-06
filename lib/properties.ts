@@ -35,7 +35,8 @@ export async function getFeaturedProperties(): Promise<Property[]> {
         .from('properties')
         .select('*')
         .eq('is_featured', true)
-        .order('created_at', { ascending: true });
+        .order('created_at', { ascending: true })
+        .limit(2);
 
     if (error) {
         console.error('Error fetching featured properties:', error);
@@ -92,7 +93,7 @@ export async function getNewProperties(
                 query = query.eq('type', filters.type);
             } else if (filters.type !== 'Any Type') {
                 // Fallback for "House", "Apartment", "Villa", "Condo"
-                query = query.ilike('title', `%${filters.type}%`);
+                query = query.or(`title.ilike.%${filters.type}%,description.ilike.%${filters.type}%`);
             }
         }
         if (filters.beds !== undefined && filters.beds > 0) {

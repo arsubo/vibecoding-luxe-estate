@@ -11,12 +11,13 @@ export function HeroSection() {
     const [searchQuery, setSearchQuery] = useState(searchParams.get('query') || '');
 
     const handleSearch = () => {
-        const params = new URLSearchParams(searchParams.toString());
-        if (searchQuery) {
-            params.set('query', searchQuery);
-        } else {
-            params.delete('query');
+        if (!searchQuery.trim()) {
+            setSearchQuery('');
+            router.push('/');
+            return;
         }
+        const params = new URLSearchParams(searchParams.toString());
+        params.set('query', searchQuery.trim());
         params.delete('page');
         router.push(`/?${params.toString()}`);
     };
@@ -26,15 +27,40 @@ export function HeroSection() {
     };
 
     const setQuickType = (type: string) => {
-        const params = new URLSearchParams(searchParams.toString());
         if (type === 'All') {
-            params.delete('type');
-        } else {
-            params.set('type', type);
+            setSearchQuery('');
+            router.push('/');
+            return;
         }
+        const params = new URLSearchParams(searchParams.toString());
+        params.set('type', type);
         params.delete('page');
         router.push(`/?${params.toString()}`);
     };
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+        if (searchParams.get('query')) count++;
+        if (searchParams.get('minPrice')) count++;
+        if (searchParams.get('maxPrice')) count++;
+
+        const pType = searchParams.get('type');
+        if (pType && pType !== 'All' && pType !== 'Any Type') count++;
+
+        const pBeds = searchParams.get('beds');
+        if (pBeds && pBeds !== '0') count++;
+
+        const pBaths = searchParams.get('baths');
+        if (pBaths && pBaths !== '0') count++;
+
+        const pAmenities = searchParams.get('amenities');
+        if (pAmenities) count += pAmenities.split(',').filter(Boolean).length;
+
+        return count;
+    };
+
+    const activeFiltersCount = getActiveFilterCount();
+    const hasFilters = activeFiltersCount > 0;
 
     const currentType = searchParams.get('type') || 'All';
     const activeClass = "whitespace-nowrap px-5 py-2 rounded-full bg-nordic-dark text-white text-sm font-medium shadow-lg shadow-nordic-dark/10 transition-transform hover:-translate-y-0.5";
@@ -69,7 +95,7 @@ export function HeroSection() {
                         Search
                     </button>
                 </div>
-                <div className="flex items-center justify-center gap-3 overflow-x-auto hide-scroll py-2 px-4 -mx-4">
+                <div className="flex items-center justify-center gap-3 overflow-visible py-2 px-4 -mx-4 flex-wrap pb-8 -mb-8">
                     <button onClick={() => setQuickType('All')} className={currentType === 'All' ? activeClass : inactiveClass}>
                         All
                     </button>
@@ -85,10 +111,23 @@ export function HeroSection() {
                     <button onClick={() => setQuickType('Condo')} className={currentType === 'Condo' ? activeClass : inactiveClass}>
                         Condo
                     </button>
-                    <div className="w-px h-6 bg-nordic-dark/10 mx-2"></div>
-                    <button onClick={() => setIsFilterOpen(true)} className="whitespace-nowrap flex items-center gap-1 px-4 py-2 rounded-full text-nordic-dark font-medium text-sm hover:bg-black/5 transition-colors border border-transparent">
-                        <span className="material-icons text-base">tune</span> Filters
-                    </button>
+                    <div className="w-px h-6 bg-nordic-dark/10 mx-2 hidden sm:block"></div>
+                    <div className="relative group flex items-center">
+                        <button
+                            onClick={() => setIsFilterOpen(true)}
+                            className={`whitespace-nowrap flex items-center gap-1 px-4 py-2 rounded-full font-medium text-sm transition-colors border ${hasFilters
+                                ? 'bg-mosque text-white hover:bg-mosque/90 shadow-md border-mosque'
+                                : 'text-nordic-dark hover:bg-black/5 border-transparent'
+                                }`}
+                        >
+                            <span className="material-icons text-base">tune</span> Filters
+                        </button>
+
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg whitespace-nowrap opacity-0 md:group-hover:opacity-100 transition-opacity z-[100] pointer-events-none shadow-xl border border-gray-700">
+                            {hasFilters ? `${activeFiltersCount} filter${activeFiltersCount === 1 ? '' : 's'} selected` : 'No filters selected'}
+                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 border-[6px] border-transparent border-b-gray-900"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 

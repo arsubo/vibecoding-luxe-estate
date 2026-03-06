@@ -39,6 +39,10 @@ export default async function Home({ searchParams }: HomeProps) {
         amenities
     };
 
+    const hasActiveFilters = Boolean(
+        query || minPrice || maxPrice || type || beds || baths || (amenities && amenities.length > 0)
+    );
+
     const { properties, totalPages, totalCount, currentPage } = await getNewProperties(page, PAGE_SIZE, filters);
 
     return (
@@ -48,7 +52,7 @@ export default async function Home({ searchParams }: HomeProps) {
                 <Suspense fallback={null}>
                     <HeroSection />
                 </Suspense>
-                <FeaturedCollections />
+                {!hasActiveFilters && <FeaturedCollections />}
                 <Suspense fallback={null}>
                     <NewInMarket
                         properties={properties}

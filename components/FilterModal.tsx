@@ -70,6 +70,8 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
         setBeds(0);
         setBaths(0);
         setAmenities([]);
+        router.push('/');
+        onClose();
     };
 
     if (!isOpen) return null;
@@ -89,6 +91,37 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
         const number = parseInt(val.replace(/,/g, ''), 10);
         if (isNaN(number)) return val;
         return number.toLocaleString();
+    };
+
+    const SLIDER_MAX = 10000000;
+
+    const getNumericPrice = (p: string, defaultVal: number) => {
+        if (!p) return defaultVal;
+        const num = parseInt(p.replace(/,/g, ''), 10);
+        return isNaN(num) ? defaultVal : num;
+    };
+
+    const currentMin = getNumericPrice(minPrice, 0);
+    const currentMax = maxPrice === '' ? SLIDER_MAX : Math.max(currentMin, getNumericPrice(maxPrice, SLIDER_MAX));
+
+    const handleMinSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const val = parseInt(e.target.value, 10);
+        const maxLimit = maxPrice === '' ? SLIDER_MAX : parseInt(maxPrice.replace(/,/g, ''), 10);
+        if (val <= maxLimit) {
+            setMinPrice(val === 0 ? '' : val.toString());
+        } else {
+            setMinPrice(maxLimit.toString());
+        }
+    };
+
+    const handleMaxSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const val = parseInt(e.target.value, 10);
+        const minLimit = minPrice === '' ? 0 : parseInt(minPrice.replace(/,/g, ''), 10);
+        if (val >= minLimit) {
+            setMaxPrice(val >= SLIDER_MAX ? '' : val.toString());
+        } else {
+            setMaxPrice(minLimit.toString());
+        }
     };
 
     return (
@@ -123,13 +156,37 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
                             <span className="text-sm font-medium text-mosque">Select Range</span>
                         </div>
 
-                        {/* Custom Fake Slider Visual */}
+                        {/* Functional Slider Visual */}
                         <div className="relative h-12 flex items-center mb-6 px-2">
-                            <div className="absolute w-full h-1 bg-gray-200 rounded-full overflow-hidden">
-                                <div className="h-full bg-mosque w-1/3 ml-[20%]"></div>
-                            </div>
-                            <div className="absolute left-[20%] w-6 h-6 bg-white border-2 border-mosque rounded-full shadow-md cursor-pointer hover:scale-110 transition-transform -ml-3 z-10"></div>
-                            <div className="absolute left-[53%] w-6 h-6 bg-white border-2 border-mosque rounded-full shadow-md cursor-pointer hover:scale-110 transition-transform -ml-3 z-10"></div>
+                            {/* Track Background */}
+                            <div className="absolute left-2 right-2 h-1 bg-gray-200 rounded-full"></div>
+                            {/* Active Track */}
+                            <div
+                                className="absolute h-1 bg-mosque rounded-full"
+                                style={{
+                                    left: `calc(0.5rem + ${(currentMin / SLIDER_MAX) * 100}% - ${(currentMin / SLIDER_MAX)}rem)`,
+                                    right: `calc(0.5rem + ${(1 - currentMax / SLIDER_MAX) * 100}% - ${(1 - currentMax / SLIDER_MAX)}rem)`
+                                }}
+                            ></div>
+
+                            <input
+                                type="range"
+                                min={0}
+                                max={SLIDER_MAX}
+                                step={50000}
+                                value={currentMin}
+                                onChange={handleMinSliderChange}
+                                className="absolute w-full appearance-none bg-transparent pointer-events-none z-20 [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-mosque [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:hover:scale-110 [&::-webkit-slider-thumb]:transition-transform"
+                            />
+                            <input
+                                type="range"
+                                min={0}
+                                max={SLIDER_MAX}
+                                step={50000}
+                                value={currentMax}
+                                onChange={handleMaxSliderChange}
+                                className="absolute w-full appearance-none bg-transparent pointer-events-none z-20 [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-mosque [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:hover:scale-110 [&::-webkit-slider-thumb]:transition-transform"
+                            />
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
@@ -264,7 +321,7 @@ export function FilterModal({ isOpen, onClose }: FilterModalProps) {
                         <span className="material-icons text-sm">arrow_forward</span>
                     </button>
                 </footer>
-            </main>
-        </div>
+            </main >
+        </div >
     );
 }
