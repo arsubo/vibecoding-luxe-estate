@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { DynamicMap } from '@/components/DynamicMap';
 import { PropertyGallery } from '@/components/PropertyGallery';
 import { Metadata } from 'next';
+import Link from 'next/link';
 
 interface PropertyPageProps {
     params: Promise<{
@@ -39,6 +40,16 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
 
     return (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            {/* Back to Home Button / Logo */}
+            <div className="mb-6">
+                <Link href="/" className="inline-flex items-center gap-3 group">
+                    <div className="w-10 h-10 rounded-full bg-slate-100 group-hover:bg-mosque/10 flex items-center justify-center transition-colors">
+                        <span className="material-icons text-nordic group-hover:text-mosque transition-colors">arrow_back</span>
+                    </div>
+                    <span className="text-2xl font-display font-bold tracking-tight text-nordic group-hover:text-mosque transition-colors">LUXE</span>
+                </Link>
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
                 {/* Left Column: Gallery */}
                 <div className="lg:col-span-8 space-y-4">
