@@ -73,7 +73,9 @@
         "baths": "Baths",
         "mo": "/mo",
         "badgeExclusive": "Exclusive",
-        "badgeNewArrival": "New Arrival"
+        "badgeNewArrival": "New Arrival",
+        "badgeForSale": "FOR SALE",
+        "badgeForRent": "FOR RENT"
     },
     "propertyPage": {
         "features": "Property Features",

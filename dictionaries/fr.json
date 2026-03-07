@@ -73,7 +73,9 @@
         "baths": "Salles de bain",
         "mo": "/mois",
         "badgeExclusive": "Exclusif",
-        "badgeNewArrival": "Nouvelle Arrivée"
+        "badgeNewArrival": "Nouvelle Arrivée",
+        "badgeForSale": "À VENDRE",
+        "badgeForRent": "À LOUER"
     },
     "propertyPage": {
         "features": "Caractéristiques de la Propriété",

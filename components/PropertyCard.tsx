@@ -14,6 +14,8 @@ export function PropertyCard({ property, featured = false, dict }: PropertyCardP
     const getTranslatedBadge = (badge: string) => {
         if (badge === 'Exclusive') return dict.badgeExclusive || badge;
         if (badge === 'New Arrival') return dict.badgeNewArrival || badge;
+        if (badge === 'FOR SALE') return dict.badgeForSale || badge;
+        if (badge === 'FOR RENT') return dict.badgeForRent || badge;
         return badge;
     };
 
@@ -70,7 +72,7 @@ export function PropertyCard({ property, featured = false, dict }: PropertyCardP
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                     src={property.images && property.images.length > 0 ? property.images[0] : undefined}
                 />
-                <button className="absolute top-3 right-3 p-2 bg-white/90 rounded-full hover:bg-mosque hover:text-white transition-colors text-nordic-dark">
+                <button className="absolute top-3 right-3 w-9 h-9 shadow-sm bg-white/90 rounded-full flex items-center justify-center hover:bg-mosque hover:text-white transition-colors text-nordic-dark">
                     <span className="material-icons text-lg">favorite_border</span>
                 </button>
                 {property.badge && (
