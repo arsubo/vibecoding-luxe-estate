@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
+import { useState, useEffect } from 'react';
+import { supabase } from '@/lib/supabase';
 import { LanguageSelector } from './LanguageSelector';
-
 interface NavBarProps {
     dict: {
         buy: string;
@@ -13,6 +14,29 @@ interface NavBarProps {
 }
 
 export function NavBar({ dict, locale }: NavBarProps) {
+    const [user, setUser] = useState<any>(null);
+
+    useEffect(() => {
+        const checkSession = async () => {
+            const { data: { session } } = await supabase.auth.getSession();
+            setUser(session?.user || null);
+        };
+
+        checkSession();
+
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(
+            (_event, session) => {
+                setUser(session?.user || null);
+            }
+        );
+
+        return () => subscription.unsubscribe();
+    }, []);
+
+    const handleSignOut = async () => {
+        await supabase.auth.signOut();
+    };
+
     return (
         <nav className="sticky top-0 z-50 bg-background-light/95 backdrop-blur-md border-b border-nordic-dark/10 ">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -37,11 +61,41 @@ export function NavBar({ dict, locale }: NavBarProps) {
                             <span className="material-icons">notifications_none</span>
                             <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border-2 border-background-light "></span>
                         </button>
-                        <button className="flex items-center gap-2 pl-2 border-l border-nordic-dark/10 ml-2">
-                            <div className="w-9 h-9 rounded-full bg-gray-200 overflow-hidden ring-2 ring-transparent hover:ring-mosque transition-all">
-                                <img alt="Profile" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCAWhQZ663Bd08kmzjbOPmUk4UIxYooNONShMEFXLR-DtmVi6Oz-TiaY77SPwFk7g0OobkeZEOMvt6v29mSOD0Xm2g95WbBG3ZjWXmiABOUwGU0LOySRfVDo-JTXQ0-gtwjWxbmue0qDm91m-zEOEZwAW6iRFB1qC1bAU-wkjxm67Sbztq8w7srHkFT9bVEC86qG-FzhOBTomhAurNRmx9l8Yfqabk328NfdKuVLckgCdaPsNFE3yN65MeoRi05GA_gXIMwG4YDIeA" />
+                        {user ? (
+                            <div className="relative group ml-2 pl-2 border-l border-nordic-dark/10 flex items-center gap-2">
+                                <button className="flex items-center gap-2 outline-none">
+                                    <div className="w-9 h-9 rounded-full bg-gray-200 overflow-hidden ring-2 ring-transparent hover:ring-mosque transition-all">
+                                        <img
+                                            alt={user.user_metadata?.full_name || "Profile"}
+                                            className="w-full h-full object-cover"
+                                            src={user.user_metadata?.avatar_url || "https://ui-avatars.com/api/?name=" + (user.user_metadata?.full_name || "User")}
+                                        />
+                                    </div>
+                                </button>
+                                {/* Dropdown menu for logout */}
+                                <div className="absolute top-full right-0 mt-2 w-48 bg-white rounded-xl shadow-soft opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 border border-nordic-dark/10 p-2">
+                                    <div className="px-3 py-2 border-b border-nordic-dark/10 mb-1">
+                                        <p className="text-sm font-medium text-nordic-dark truncate">
+                                            {user.user_metadata?.full_name || 'User'}
+                                        </p>
+                                        <p className="text-xs text-nordic-dark/60 truncate">
+                                            {user.email}
+                                        </p>
+                                    </div>
+                                    <button
+                                        onClick={handleSignOut}
+                                        className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors flex items-center gap-2"
+                                    >
+                                        <span className="material-icons text-sm">logout</span>
+                                        Sign Out
+                                    </button>
+                                </div>
                             </div>
-                        </button>
+                        ) : (
+                            <Link href="/login" className="flex items-center gap-2 pl-2 border-l border-nordic-dark/10 ml-2 group">
+                                <span className="text-nordic-dark font-medium text-sm px-2 py-1 group-hover:text-mosque transition-colors">Sign In</span>
+                            </Link>
+                        )}
                         <div className="pl-4 ml-2 border-l border-nordic-dark/10">
                             <LanguageSelector currentLocale={locale} />
                         </div>
