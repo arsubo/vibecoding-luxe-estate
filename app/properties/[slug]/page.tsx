@@ -165,12 +165,29 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                             {(property.amenities && property.amenities.length > 0 ? property.amenities : [
                                 'Smart Home System', 'Swimming Pool', 'Central Heating & Cooling',
                                 'Electric Vehicle Charging', 'Private Gym', 'Wine Cellar'
-                            ]).map((amenity, idx) => (
-                                <div key={idx} className="flex items-center gap-3 text-nordic/70">
-                                    <span className="material-icons text-mosque/60 text-sm">check_circle</span>
-                                    <span>{amenity}</span>
-                                </div>
-                            ))}
+                            ]).map((amenity, idx) => {
+                                const keyMap: Record<string, keyof typeof dict.amenities> = {
+                                    'Smart Home System': 'smartHomeSystem',
+                                    'Swimming Pool': 'swimmingPool',
+                                    'Central Heating & Cooling': 'centralHeatingCooling',
+                                    'Electric Vehicle Charging': 'electricVehicleCharging',
+                                    'Private Gym': 'privateGym',
+                                    'Wine Cellar': 'wineCellar',
+                                    'Gym': 'gym',
+                                    'Parking': 'parking',
+                                    'Air Conditioning': 'airConditioning',
+                                    'High-speed Wifi': 'highSpeedWifi',
+                                    'Patio / Terrace': 'patioTerrace'
+                                };
+                                const translatedAmenity = dict.amenities[keyMap[amenity]] || amenity;
+
+                                return (
+                                    <div key={idx} className="flex items-center gap-3 text-nordic/70">
+                                        <span className="material-icons text-mosque/60 text-sm">check_circle</span>
+                                        <span>{translatedAmenity}</span>
+                                    </div>
+                                );
+                            })}
                         </div>
                     </div>
 

@@ -48,7 +48,12 @@
         "parking": "Parking",
         "airConditioning": "Air Conditioning",
         "highSpeedWifi": "High-speed Wifi",
-        "patioTerrace": "Patio / Terrace"
+        "patioTerrace": "Patio / Terrace",
+        "smartHomeSystem": "Smart Home System",
+        "centralHeatingCooling": "Central Heating & Cooling",
+        "electricVehicleCharging": "Electric Vehicle Charging",
+        "privateGym": "Private Gym",
+        "wineCellar": "Wine Cellar"
     },
     "collections": {
         "featured": "Featured Collections",
