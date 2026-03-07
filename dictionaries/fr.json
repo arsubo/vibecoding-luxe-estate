@@ -71,7 +71,9 @@
     "propertyCard": {
         "beds": "Chambres",
         "baths": "Salles de bain",
-        "mo": "/mois"
+        "mo": "/mois",
+        "badgeExclusive": "Exclusif",
+        "badgeNewArrival": "Nouvelle Arrivée"
     },
     "propertyPage": {
         "features": "Caractéristiques de la Propriété",

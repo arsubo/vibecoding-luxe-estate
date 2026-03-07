@@ -11,6 +11,12 @@ interface PropertyCardProps {
 export function PropertyCard({ property, featured = false, dict }: PropertyCardProps) {
     const href = `/properties/${property.slug}`;
 
+    const getTranslatedBadge = (badge: string) => {
+        if (badge === 'Exclusive') return dict.badgeExclusive || badge;
+        if (badge === 'New Arrival') return dict.badgeNewArrival || badge;
+        return badge;
+    };
+
     if (featured) {
         return (
             <Link href={href} className="group relative rounded-xl overflow-hidden shadow-soft bg-white cursor-pointer block">
@@ -22,7 +28,7 @@ export function PropertyCard({ property, featured = false, dict }: PropertyCardP
                     />
                     {property.badge && (
                         <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-nordic-dark ">
-                            {property.badge}
+                            {getTranslatedBadge(property.badge)}
                         </div>
                     )}
                     <button className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-nordic-dark hover:bg-mosque hover:text-white transition-all">
@@ -69,7 +75,7 @@ export function PropertyCard({ property, featured = false, dict }: PropertyCardP
                 </button>
                 {property.badge && (
                     <div className={`absolute bottom-3 left-3 text-white text-xs font-bold px-2 py-1 rounded ${property.type === 'SALE' ? 'bg-nordic-dark/90' : 'bg-mosque/90'}`}>
-                        {property.badge}
+                        {getTranslatedBadge(property.badge)}
                     </div>
                 )}
             </div>

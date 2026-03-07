@@ -71,7 +71,9 @@
     "propertyCard": {
         "beds": "Beds",
         "baths": "Baths",
-        "mo": "/mo"
+        "mo": "/mo",
+        "badgeExclusive": "Exclusive",
+        "badgeNewArrival": "New Arrival"
     },
     "propertyPage": {
         "features": "Property Features",
