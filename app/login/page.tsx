@@ -1,5 +1,5 @@
 'use client';
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@/utils/supabase/client';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { getDictionary } from '@/lib/dictionaries';
@@ -27,11 +27,12 @@ export default function LoginPage() {
     const handleOAuthSignIn = async (provider: 'google' | 'github') => {
         setLoadingProvider(provider);
         try {
+            const supabase = createClient();
             const { error } = await supabase.auth.signInWithOAuth({
                 provider,
                 options: {
-                    // Redirect back to our home page
-                    redirectTo: `${window.location.origin}/`,
+                    // Redirect to the callback route that exchanges the code for a session
+                    redirectTo: `${window.location.origin}/auth/callback`,
                 },
             });
             if (error) {
