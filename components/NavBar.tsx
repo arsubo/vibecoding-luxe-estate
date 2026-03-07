@@ -9,6 +9,8 @@ interface NavBarProps {
         rent: string;
         sell: string;
         savedHomes: string;
+        signIn: string;
+        signOut: string;
     };
     locale: string;
 }
@@ -87,13 +89,13 @@ export function NavBar({ dict, locale }: NavBarProps) {
                                         className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors flex items-center gap-2"
                                     >
                                         <span className="material-icons text-sm">logout</span>
-                                        Sign Out
+                                        {dict.signOut}
                                     </button>
                                 </div>
                             </div>
                         ) : (
                             <Link href="/login" className="flex items-center gap-2 pl-2 border-l border-nordic-dark/10 ml-2 group">
-                                <span className="text-nordic-dark font-medium text-sm px-2 py-1 group-hover:text-mosque transition-colors">Sign In</span>
+                                <span className="text-nordic-dark font-medium text-sm px-2 py-1 group-hover:text-mosque transition-colors">{dict.signIn}</span>
                             </Link>
                         )}
                         <div className="pl-4 ml-2 border-l border-nordic-dark/10">

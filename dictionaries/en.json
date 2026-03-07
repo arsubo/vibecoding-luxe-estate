@@ -3,7 +3,9 @@
         "buy": "Buy",
         "rent": "Rent",
         "sell": "Sell",
-        "savedHomes": "Saved Homes"
+        "savedHomes": "Saved Homes",
+        "signIn": "Sign In",
+        "signOut": "Sign Out"
     },
     "hero": {
         "titleStart": "Find your",
@@ -93,5 +95,16 @@
         "topRatedAgent": "Top Rated Agent",
         "scheduleVisit": "Schedule Visit",
         "contactAgent": "Contact Agent"
+    },
+    "login": {
+        "title": "Welcome to LuxeEstate",
+        "subtitle": "Unlock exclusive properties worldwide.",
+        "continueWithGoogle": "Continue with Google",
+        "continueWithGithub": "Continue with GitHub",
+        "noAccount": "Don't have an account?",
+        "signUp": "Sign up",
+        "privacy": "Privacy Policy",
+        "terms": "Terms of Service",
+        "help": "Help Center"
     }
 }

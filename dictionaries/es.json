@@ -3,7 +3,9 @@
         "buy": "Comprar",
         "rent": "Alquilar",
         "sell": "Vender",
-        "savedHomes": "Guardados"
+        "savedHomes": "Guardados",
+        "signIn": "Iniciar sesión",
+        "signOut": "Cerrar sesión"
     },
     "hero": {
         "titleStart": "Encuentra tu",
@@ -93,5 +95,16 @@
         "topRatedAgent": "Agente Destacado",
         "scheduleVisit": "Agendar Visita",
         "contactAgent": "Contactar Agente"
+    },
+    "login": {
+        "title": "Bienvenido a LuxeEstate",
+        "subtitle": "Desbloquea propiedades exclusivas en todo el mundo.",
+        "continueWithGoogle": "Continuar con Google",
+        "continueWithGithub": "Continuar con GitHub",
+        "noAccount": "¿No tienes una cuenta?",
+        "signUp": "Regístrate",
+        "privacy": "Política de Privacidad",
+        "terms": "Términos de Servicio",
+        "help": "Centro de Ayuda"
     }
 }
