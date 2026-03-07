@@ -49,5 +49,40 @@
         "airConditioning": "Air Conditioning",
         "highSpeedWifi": "High-speed Wifi",
         "patioTerrace": "Patio / Terrace"
+    },
+    "collections": {
+        "featured": "Featured Collections",
+        "featuredDesc": "Curated properties for the discerning eye.",
+        "viewAll": "View all",
+        "newInMarket": "New in Market",
+        "newInMarketDesc": "Fresh opportunities added this week.",
+        "all": "All",
+        "buy": "Buy",
+        "rent": "Rent",
+        "noProperties": "No properties found",
+        "noPropertiesDesc": "We couldn't find any properties matching your current filters. Try adjusting your search or clearing all filters.",
+        "clearAll": "Clear All Filters"
+    },
+    "propertyCard": {
+        "beds": "Beds",
+        "baths": "Baths",
+        "mo": "/mo"
+    },
+    "propertyPage": {
+        "features": "Property Features",
+        "sqm": "Square Meters",
+        "bedrooms": "Bedrooms",
+        "bathrooms": "Bathrooms",
+        "garage": "Garage",
+        "about": "About this home",
+        "readMore": "Read more",
+        "amenities": "Amenities",
+        "estimatedPayment": "Estimated Payment",
+        "startingFrom": "Starting from",
+        "withDown": "with 20% down",
+        "calculateMortgage": "Calculate Mortgage",
+        "topRatedAgent": "Top Rated Agent",
+        "scheduleVisit": "Schedule Visit",
+        "contactAgent": "Contact Agent"
     }
 }

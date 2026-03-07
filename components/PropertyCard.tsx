@@ -5,9 +5,10 @@ import Link from 'next/link';
 interface PropertyCardProps {
     property: Property;
     featured?: boolean;
+    dict: Record<string, string>;
 }
 
-export function PropertyCard({ property, featured = false }: PropertyCardProps) {
+export function PropertyCard({ property, featured = false, dict }: PropertyCardProps) {
     const href = `/properties/${property.slug}`;
 
     if (featured) {
@@ -41,10 +42,10 @@ export function PropertyCard({ property, featured = false }: PropertyCardProps) 
                     </div>
                     <div className="flex items-center gap-6 mt-6 pt-6 border-t border-nordic-dark/5 ">
                         <div className="flex items-center gap-2 text-nordic-muted text-sm">
-                            <span className="material-icons text-lg">king_bed</span> {property.beds} Beds
+                            <span className="material-icons text-lg">king_bed</span> {property.beds} {dict.beds}
                         </div>
                         <div className="flex items-center gap-2 text-nordic-muted text-sm">
-                            <span className="material-icons text-lg">bathtub</span> {property.baths} Baths
+                            <span className="material-icons text-lg">bathtub</span> {property.baths} {dict.baths}
                         </div>
                         <div className="flex items-center gap-2 text-nordic-muted text-sm">
                             <span className="material-icons text-lg">square_foot</span> {property.area} m²
@@ -76,7 +77,7 @@ export function PropertyCard({ property, featured = false }: PropertyCardProps) 
                 <div className="flex justify-between items-baseline mb-2">
                     <h3 className="font-bold text-lg text-nordic-dark ">
                         {property.priceFormatted}
-                        {property.type === 'RENT' && <span className="text-sm font-normal text-nordic-muted">/mo</span>}
+                        {property.type === 'RENT' && <span className="text-sm font-normal text-nordic-muted">{dict.mo}</span>}
                     </h3>
                 </div>
                 <h4 className="text-nordic-dark font-medium truncate mb-1">{property.title}</h4>

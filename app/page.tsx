@@ -58,13 +58,15 @@ export default async function Home({ searchParams }: HomeProps) {
                 <Suspense fallback={null}>
                     <HeroSection dict={dict.hero} propertyTypes={dict.propertyTypes} filtersDict={dict.filters} amenitiesDict={dict.amenities} />
                 </Suspense>
-                {!hasActiveFilters && <FeaturedCollections />}
+                {!hasActiveFilters && <FeaturedCollections dict={dict.collections} cardDict={dict.propertyCard} />}
                 <Suspense fallback={null}>
                     <NewInMarket
                         properties={properties}
                         currentPage={currentPage}
                         totalPages={totalPages}
                         totalCount={totalCount}
+                        dict={dict.collections}
+                        cardDict={dict.propertyCard}
                     />
                 </Suspense>
             </main>

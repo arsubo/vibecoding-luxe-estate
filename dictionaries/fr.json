@@ -49,5 +49,40 @@
         "airConditioning": "Climatisation",
         "highSpeedWifi": "Wifi haut débit",
         "patioTerrace": "Patio / Terrasse"
+    },
+    "collections": {
+        "featured": "Collections en Vedette",
+        "featuredDesc": "Propriétés sélectionnées pour les plus exigeants.",
+        "viewAll": "Voir tout",
+        "newInMarket": "Nouveautés du Marché",
+        "newInMarketDesc": "Nouvelles opportunités ajoutées cette semaine.",
+        "all": "Tout",
+        "buy": "Acheter",
+        "rent": "Louer",
+        "noProperties": "Aucune propriété trouvée",
+        "noPropertiesDesc": "Nous n'avons trouvé aucune propriété correspondant à vos filtres. Essayez de modifier votre recherche.",
+        "clearAll": "Effacer les filtres"
+    },
+    "propertyCard": {
+        "beds": "Chambres",
+        "baths": "Salles de bain",
+        "mo": "/mois"
+    },
+    "propertyPage": {
+        "features": "Caractéristiques de la Propriété",
+        "sqm": "Mètres Carrés",
+        "bedrooms": "Chambres",
+        "bathrooms": "Salles de Bain",
+        "garage": "Garage",
+        "about": "À propos de cette maison",
+        "readMore": "Lire la suite",
+        "amenities": "Commodités",
+        "estimatedPayment": "Paiement Estimé",
+        "startingFrom": "À partir de",
+        "withDown": "avec 20% d'acompte",
+        "calculateMortgage": "Calculer l'Hypothèque",
+        "topRatedAgent": "Agent le Mieux Noté",
+        "scheduleVisit": "Planifier une Visite",
+        "contactAgent": "Contacter l'Agent"
     }
 }
