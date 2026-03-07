@@ -13,24 +13,38 @@ interface NavBarProps {
         savedHomes: string;
         signIn: string;
         signOut: string;
+        admin: string;
     };
     locale: string;
 }
 
 export function NavBar({ dict, locale }: NavBarProps) {
     const [user, setUser] = useState<any>(null);
+    const [isAdmin, setIsAdmin] = useState(false);
 
     useEffect(() => {
         const checkSession = async () => {
             const { data: { session } } = await supabase.auth.getSession();
             setUser(session?.user || null);
+            if (session?.user) {
+                const { data: role } = await supabase.rpc('get_my_role');
+                setIsAdmin(role === 'admin');
+            } else {
+                setIsAdmin(false);
+            }
         };
 
         checkSession();
 
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
-            (_event, session) => {
+            async (_event, session) => {
                 setUser(session?.user || null);
+                if (session?.user) {
+                    const { data: role } = await supabase.rpc('get_my_role');
+                    setIsAdmin(role === 'admin');
+                } else {
+                    setIsAdmin(false);
+                }
             }
         );
 
@@ -100,6 +114,15 @@ export function NavBar({ dict, locale }: NavBarProps) {
                                         {dict.signOut}
                                     </button>
                                 </div>
+                                {isAdmin && (
+                                    <Link
+                                        href="/admin"
+                                        className="hidden sm:flex items-center gap-2 px-4 py-2 bg-mosque/10 text-mosque hover:bg-mosque hover:text-white rounded-xl text-sm font-semibold transition-all border border-mosque/20 whitespace-nowrap"
+                                    >
+                                        <span className="material-icons text-[18px]">dashboard</span>
+                                        {dict.admin}
+                                    </Link>
+                                )}
                             </div>
                         ) : (
                             <Link href="/login" className="flex items-center gap-2 pl-2 border-l border-nordic-dark/10 ml-2 group">

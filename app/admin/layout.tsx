@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { AdminNavLinks } from './AdminNavLinks'
+import { signOut } from '@/app/actions/admin-actions'
 import { cookies } from 'next/headers'
 import { getDictionary } from '@/lib/dictionaries'
 
@@ -71,6 +72,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                                         referrerPolicy="no-referrer"
                                     />
                                 </div>
+                                <form action={signOut} className="ml-1">
+                                    <button
+                                        type="submit"
+                                        className="flex items-center justify-center h-9 w-9 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-lg transition-all duration-200"
+                                        title={dict.nav.signOut}
+                                    >
+                                        <span className="material-icons text-[20px]">logout</span>
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </div>

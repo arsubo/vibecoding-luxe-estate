@@ -9,9 +9,10 @@ interface FilterModalProps {
     filtersDict: Record<string, string>;
     propertyTypes: Record<string, string>;
     amenitiesDict: Record<string, string>;
+    targetPath?: string;
 }
 
-export function FilterModal({ isOpen, onClose, filtersDict, propertyTypes, amenitiesDict }: FilterModalProps) {
+export function FilterModal({ isOpen, onClose, filtersDict, propertyTypes, amenitiesDict, targetPath = '/' }: FilterModalProps) {
     const router = useRouter();
     const searchParams = useSearchParams();
 
@@ -61,7 +62,7 @@ export function FilterModal({ isOpen, onClose, filtersDict, propertyTypes, ameni
 
         params.delete('page'); // Reset pagination on new filter
 
-        router.push(`/?${params.toString()}`);
+        router.push(`${targetPath}?${params.toString()}`);
         onClose();
     };
 
@@ -73,7 +74,7 @@ export function FilterModal({ isOpen, onClose, filtersDict, propertyTypes, ameni
         setBeds(0);
         setBaths(0);
         setAmenities([]);
-        router.push('/');
+        router.push(targetPath);
         onClose();
     };
 

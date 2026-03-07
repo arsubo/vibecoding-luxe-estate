@@ -2,16 +2,22 @@ import { getAdminUsers } from '@/app/actions/admin-actions'
 import UserCard from './UserRoleRow'
 import { cookies } from 'next/headers'
 import { getDictionary } from '@/lib/dictionaries'
+import UserSearch from './UserSearch'
 
 export const dynamic = 'force-dynamic'
 
-export default async function AdminUsersPage() {
+export default async function AdminUsersPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ query?: string }>
+}) {
     const cookieStore = await cookies()
     const locale = cookieStore.get('LOCALE')?.value || 'en'
     const dict = await getDictionary(locale)
     const adminDict = dict.admin.users
 
-    const { data: users, error, success } = await getAdminUsers()
+    const { query } = await searchParams
+    const { data: users, error, success } = await getAdminUsers(query)
 
     if (!success) {
         return (
@@ -36,10 +42,13 @@ export default async function AdminUsersPage() {
                         {adminDict.subtitle} <span className="font-medium">{adminCount === 1 ? adminDict.adminCount.replace('{count}', adminCount.toString()) : adminDict.adminCountPlural.replace('{count}', adminCount.toString())}</span> · <span className="font-medium">{adminDict.totalCount.replace('{count}', totalUsers.toString())}</span>
                     </p>
                 </div>
-                <button className="bg-mosque hover:bg-mosque/90 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-md transition-all hover:-translate-y-0.5 inline-flex items-center gap-2">
-                    <span className="material-icons text-base">person_add</span>
-                    {adminDict.addUser}
-                </button>
+                <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+                    <UserSearch placeholder={adminDict.searchPlaceholder} />
+                    <button className="w-full sm:w-auto bg-mosque hover:bg-mosque/90 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-md transition-all hover:-translate-y-0.5 inline-flex items-center gap-2 whitespace-nowrap justify-center">
+                        <span className="material-icons text-base">person_add</span>
+                        {adminDict.addUser}
+                    </button>
+                </div>
             </div>
 
             {/* ── Column Labels ── */}

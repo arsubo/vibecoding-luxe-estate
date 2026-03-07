@@ -5,7 +5,8 @@
         "sell": "Vendre",
         "savedHomes": "Sauvegardés",
         "signIn": "Se connecter",
-        "signOut": "Se déconnecter"
+        "signOut": "Se déconnecter",
+        "admin": "Admin"
     },
     "hero": {
         "titleStart": "Trouvez votre",
@@ -145,7 +146,8 @@
                 "admin": "Administrateur",
                 "user": "Utilisateur"
             },
-            "errorLoading": "Erreur lors du chargement des utilisateurs"
+            "errorLoading": "Erreur lors du chargement des utilisateurs",
+            "searchPlaceholder": "Rechercher par nom, email..."
         },
         "properties": {
             "title": "Propriétés",

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { PropertyActions } from './PropertyActions'
 import { cookies } from 'next/headers'
 import { getDictionary } from '@/lib/dictionaries'
+import { FilterButton } from './FilterButton'
 
 const ITEMS_PER_PAGE = 8
 export const dynamic = 'force-dynamic'
@@ -10,21 +11,40 @@ export const dynamic = 'force-dynamic'
 export default async function AdminPropertiesPage({
     searchParams,
 }: {
-    searchParams: Promise<{ page?: string }>
+    searchParams: Promise<{
+        page?: string;
+        query?: string;
+        minPrice?: string;
+        maxPrice?: string;
+        type?: string;
+        beds?: string;
+        baths?: string;
+        amenities?: string;
+    }>
 }) {
     const cookieStore = await cookies()
     const locale = cookieStore.get('LOCALE')?.value || 'en'
     const dict = await getDictionary(locale)
     const adminDict = dict.admin.properties
 
-    const { page: pageStr } = await searchParams
+    const {
+        page: pageStr,
+        query: q,
+        minPrice,
+        maxPrice,
+        type,
+        beds,
+        baths,
+        amenities
+    } = await searchParams
+
     const page = Math.max(1, parseInt(pageStr || '1', 10))
     const from = (page - 1) * ITEMS_PER_PAGE
     const to = from + ITEMS_PER_PAGE - 1
 
     const supabase = await createClient()
 
-    // Parallel stats queries
+    // ── Queries for Stats (Global context) ──
     const [
         { count: totalCount },
         { count: saleCount },
@@ -35,16 +55,48 @@ export default async function AdminPropertiesPage({
         supabase.from('properties').select('*', { count: 'exact', head: true }).eq('type', 'rent'),
     ])
 
-    // Paginated property list
-    const { data: properties, error } = await supabase
+    // ── Main Query with Dynamic Filters ──
+    let query = supabase
         .from('properties')
-        .select('id, title, location, price, price_formatted, type, beds, baths, area, badge, images, slug, is_featured, created_at')
+        .select('id, title, location, price, price_formatted, type, beds, baths, area, badge, images, slug, is_featured, created_at', { count: 'exact' })
+
+    if (q) {
+        query = query.or(`location.ilike.%${q}%,title.ilike.%${q}%`)
+    }
+    if (minPrice) {
+        query = query.gte('price', parseInt(minPrice, 10))
+    }
+    if (maxPrice) {
+        query = query.lte('price', parseInt(maxPrice, 10))
+    }
+    if (type && type !== 'Any Type') {
+        if (type === 'SALE' || type === 'RENT') {
+            query = query.eq('type', type.toLowerCase())
+        } else {
+            query = query.or(`title.ilike.%${type}%,description.ilike.%${type}%`)
+        }
+    }
+    if (beds && beds !== '0') {
+        query = query.gte('beds', parseInt(beds, 10))
+    }
+    if (baths && baths !== '0') {
+        query = query.gte('baths', parseInt(baths, 10))
+    }
+    if (amenities) {
+        const amenityList = amenities.split(',').filter(Boolean)
+        if (amenityList.length > 0) {
+            query = query.contains('amenities', amenityList)
+        }
+    }
+
+    const { data: properties, count: filteredCount, error } = await query
         .order('created_at', { ascending: false })
         .range(from, to)
 
     if (error) console.error('[admin/properties] Fetch error:', error.message)
 
-    const totalPages = Math.ceil((totalCount || 0) / ITEMS_PER_PAGE)
+    const totalResults = filteredCount || 0
+    const totalPages = Math.ceil(totalResults / ITEMS_PER_PAGE)
 
     return (
         <div className="space-y-6">
@@ -56,6 +108,12 @@ export default async function AdminPropertiesPage({
                     <p className="text-nordic-muted mt-1 text-sm">{adminDict.subtitle}</p>
                 </div>
                 <div className="flex items-center gap-3">
+                    <FilterButton
+                        dict={dict.hero}
+                        filtersDict={dict.filters}
+                        propertyTypes={dict.propertyTypes}
+                        amenitiesDict={dict.amenities}
+                    />
                     {/* Placeholder — add /admin/properties/new when ready */}
                     <button className="bg-mosque hover:bg-mosque/90 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-md transition-all hover:-translate-y-0.5 inline-flex items-center gap-2">
                         <span className="material-icons text-base">add</span>
@@ -158,13 +216,13 @@ export default async function AdminPropertiesPage({
                         <div className="text-sm text-gray-500">
                             {adminDict.pagination
                                 .replace('{from}', (from + 1).toString())
-                                .replace('{to}', Math.min(to + 1, totalCount || 0).toString())
-                                .replace('{total}', (totalCount || 0).toString())}
+                                .replace('{to}', Math.min(to + 1, totalResults).toString())
+                                .replace('{total}', totalResults.toString())}
                         </div>
                         <div className="flex gap-2">
                             {page > 1 && (
                                 <Link
-                                    href={`?page=${page - 1}`}
+                                    href={`?page=${page - 1}${q ? `&query=${q}` : ''}${minPrice ? `&minPrice=${minPrice}` : ''}${maxPrice ? `&maxPrice=${maxPrice}` : ''}${type ? `&type=${type}` : ''}${beds ? `&beds=${beds}` : ''}${baths ? `&baths=${baths}` : ''}${amenities ? `&amenities=${amenities}` : ''}`}
                                     className="px-3 py-1 text-sm border border-gray-200 rounded-md text-gray-600 hover:bg-white transition-colors"
                                 >
                                     {adminDict.prev}
@@ -172,7 +230,7 @@ export default async function AdminPropertiesPage({
                             )}
                             {page < totalPages && (
                                 <Link
-                                    href={`?page=${page + 1}`}
+                                    href={`?page=${page + 1}${q ? `&query=${q}` : ''}${minPrice ? `&minPrice=${minPrice}` : ''}${maxPrice ? `&maxPrice=${maxPrice}` : ''}${type ? `&type=${type}` : ''}${beds ? `&beds=${beds}` : ''}${baths ? `&baths=${baths}` : ''}${amenities ? `&amenities=${amenities}` : ''}`}
                                     className="px-3 py-1 text-sm border border-gray-200 rounded-md text-gray-600 hover:bg-white transition-colors"
                                 >
                                     {adminDict.next}
