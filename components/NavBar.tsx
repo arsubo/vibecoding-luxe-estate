@@ -71,6 +71,12 @@ export function NavBar({ dict, locale }: NavBarProps) {
                                             alt={user.user_metadata?.full_name || "Profile"}
                                             className="w-full h-full object-cover"
                                             src={user.user_metadata?.avatar_url || "https://ui-avatars.com/api/?name=" + (user.user_metadata?.full_name || "User")}
+                                            onError={(e) => {
+                                                const target = e.target as HTMLImageElement;
+                                                target.onerror = null; // Prevent infinite loops
+                                                target.src = "https://ui-avatars.com/api/?name=" + (user.user_metadata?.full_name || "User") + "&background=random";
+                                            }}
+                                            referrerPolicy="no-referrer"
                                         />
                                     </div>
                                 </button>
