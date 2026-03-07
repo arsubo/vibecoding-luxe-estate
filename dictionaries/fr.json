@@ -1,0 +1,53 @@
+{
+    "nav": {
+        "buy": "Acheter",
+        "rent": "Louer",
+        "sell": "Vendre",
+        "savedHomes": "Sauvegardés"
+    },
+    "hero": {
+        "titleStart": "Trouvez votre",
+        "titleHighlight": "sanctuaire",
+        "searchPlaceholder": "Rechercher par ville, quartier ou adresse...",
+        "searchButton": "Rechercher",
+        "filters": "Filtres",
+        "noFiltersSelected": "Aucun filtre",
+        "filtersSelected": "{count} filtre sélectionné",
+        "filtersSelectedPlural": "{count} filtres sélectionnés"
+    },
+    "propertyTypes": {
+        "all": "Tout",
+        "house": "Maison",
+        "apartment": "Appartement",
+        "villa": "Villa",
+        "condo": "Condo",
+        "townhouse": "Maison de Ville",
+        "anyType": "Tout Type",
+        "forSale": "À Vendre",
+        "forRent": "À Louer"
+    },
+    "filters": {
+        "title": "Filtres",
+        "location": "Emplacement",
+        "locationPlaceholder": "Ville, quartier ou adresse",
+        "priceRange": "Fourchette de Prix",
+        "selectRange": "Sélectionner la Fourchette",
+        "minPrice": "Prix Min",
+        "maxPrice": "Prix Max",
+        "any": "Tout",
+        "propertyType": "Type de Propriété",
+        "bedrooms": "Chambres",
+        "bathrooms": "Salles de Bain",
+        "amenities": "Commodités et Caractéristiques",
+        "clearAll": "Effacer les filtres",
+        "applyFilters": "Appliquer les Filtres"
+    },
+    "amenities": {
+        "swimmingPool": "Piscine",
+        "gym": "Gymnase",
+        "parking": "Parking",
+        "airConditioning": "Climatisation",
+        "highSpeedWifi": "Wifi haut débit",
+        "patioTerrace": "Patio / Terrasse"
+    }
+}

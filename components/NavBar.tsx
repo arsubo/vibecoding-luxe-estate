@@ -1,7 +1,18 @@
 'use client';
 import Link from 'next/link';
+import { LanguageSelector } from './LanguageSelector';
 
-export function NavBar() {
+interface NavBarProps {
+    dict: {
+        buy: string;
+        rent: string;
+        sell: string;
+        savedHomes: string;
+    };
+    locale: string;
+}
+
+export function NavBar({ dict, locale }: NavBarProps) {
     return (
         <nav className="sticky top-0 z-50 bg-background-light/95 backdrop-blur-md border-b border-nordic-dark/10 ">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -13,10 +24,10 @@ export function NavBar() {
                         <span className="text-xl font-semibold tracking-tight text-nordic-dark">LuxeEstate</span>
                     </Link>
                     <div className="hidden md:flex items-center space-x-8">
-                        <Link href="#" className="text-mosque font-medium text-sm border-b-2 border-mosque px-1 py-1">Buy</Link>
-                        <Link href="#" className="text-nordic-dark/70 hover:text-nordic-dark font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 px-1 py-1 transition-all">Rent</Link>
-                        <Link href="#" className="text-nordic-dark/70 hover:text-nordic-dark font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 px-1 py-1 transition-all">Sell</Link>
-                        <Link href="#" className="text-nordic-dark/70 hover:text-nordic-dark font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 px-1 py-1 transition-all">Saved Homes</Link>
+                        <Link href="#" className="text-mosque font-medium text-sm border-b-2 border-mosque px-1 py-1">{dict.buy}</Link>
+                        <Link href="#" className="text-nordic-dark/70 hover:text-nordic-dark font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 px-1 py-1 transition-all">{dict.rent}</Link>
+                        <Link href="#" className="text-nordic-dark/70 hover:text-nordic-dark font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 px-1 py-1 transition-all">{dict.sell}</Link>
+                        <Link href="#" className="text-nordic-dark/70 hover:text-nordic-dark font-medium text-sm hover:border-b-2 hover:border-nordic-dark/20 px-1 py-1 transition-all">{dict.savedHomes}</Link>
                     </div>
                     <div className="flex items-center space-x-6">
                         <button className="text-nordic-dark hover:text-mosque transition-colors">
@@ -31,6 +42,9 @@ export function NavBar() {
                                 <img alt="Profile" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCAWhQZ663Bd08kmzjbOPmUk4UIxYooNONShMEFXLR-DtmVi6Oz-TiaY77SPwFk7g0OobkeZEOMvt6v29mSOD0Xm2g95WbBG3ZjWXmiABOUwGU0LOySRfVDo-JTXQ0-gtwjWxbmue0qDm91m-zEOEZwAW6iRFB1qC1bAU-wkjxm67Sbztq8w7srHkFT9bVEC86qG-FzhOBTomhAurNRmx9l8Yfqabk328NfdKuVLckgCdaPsNFE3yN65MeoRi05GA_gXIMwG4YDIeA" />
                             </div>
                         </button>
+                        <div className="pl-4 ml-2 border-l border-nordic-dark/10">
+                            <LanguageSelector currentLocale={locale} />
+                        </div>
                     </div>
                 </div>
             </div>

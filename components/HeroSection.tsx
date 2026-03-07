@@ -4,7 +4,14 @@ import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FilterModal } from './FilterModal';
 
-export function HeroSection() {
+interface HeroSectionProps {
+    dict: Record<string, string>;
+    propertyTypes: Record<string, string>;
+    filtersDict: Record<string, string>;
+    amenitiesDict: Record<string, string>;
+}
+
+export function HeroSection({ dict, propertyTypes, filtersDict, amenitiesDict }: HeroSectionProps) {
     const router = useRouter();
     const searchParams = useSearchParams();
     const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -70,8 +77,8 @@ export function HeroSection() {
         <section className="py-12 md:py-16">
             <div className="max-w-3xl mx-auto text-center space-y-8">
                 <h1 className="text-4xl md:text-5xl lg:text-6xl font-light text-mosque leading-tight">
-                    Find your <span className="relative inline-block">
-                        <span className="relative z-10 font-medium">sanctuary</span>
+                    {dict.titleStart} <span className="relative inline-block">
+                        <span className="relative z-10 font-medium">{dict.titleHighlight}</span>
                         <span className="absolute bottom-2 left-0 w-full h-3 bg-mosque/20 -rotate-1 z-0"></span>
                     </span>.
                 </h1>
@@ -81,7 +88,7 @@ export function HeroSection() {
                     </div>
                     <input
                         className="block w-full pl-12 pr-32 py-4 rounded-xl border-none bg-white text-nordic-dark shadow-soft placeholder-nordic-muted/60 focus:ring-2 focus:ring-mosque focus:bg-white transition-all text-lg"
-                        placeholder="Search by city, neighborhood, or address..."
+                        placeholder={dict.searchPlaceholder}
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -92,24 +99,24 @@ export function HeroSection() {
                         onClick={handleSearch}
                         className="absolute inset-y-2 right-2 px-6 bg-mosque hover:bg-mosque/90 text-white font-medium rounded-lg transition-colors flex items-center justify-center shadow-lg shadow-mosque/20 z-10 hover:shadow-mosque/30"
                     >
-                        Search
+                        {dict.searchButton}
                     </button>
                 </div>
                 <div className="flex items-center justify-center gap-3 overflow-visible py-2 px-4 -mx-4 flex-wrap pb-8 -mb-8">
                     <button onClick={() => setQuickType('All')} className={currentType === 'All' ? activeClass : inactiveClass}>
-                        All
+                        {propertyTypes.all}
                     </button>
                     <button onClick={() => setQuickType('House')} className={currentType === 'House' ? activeClass : inactiveClass}>
-                        House
+                        {propertyTypes.house}
                     </button>
                     <button onClick={() => setQuickType('Apartment')} className={currentType === 'Apartment' ? activeClass : inactiveClass}>
-                        Apartment
+                        {propertyTypes.apartment}
                     </button>
                     <button onClick={() => setQuickType('Villa')} className={currentType === 'Villa' ? activeClass : inactiveClass}>
-                        Villa
+                        {propertyTypes.villa}
                     </button>
                     <button onClick={() => setQuickType('Condo')} className={currentType === 'Condo' ? activeClass : inactiveClass}>
-                        Condo
+                        {propertyTypes.condo}
                     </button>
                     <div className="w-px h-6 bg-nordic-dark/10 mx-2 hidden sm:block"></div>
                     <div className="relative group flex items-center">
@@ -120,18 +127,24 @@ export function HeroSection() {
                                 : 'text-nordic-dark hover:bg-black/5 border-transparent'
                                 }`}
                         >
-                            <span className="material-icons text-base">tune</span> Filters
+                            <span className="material-icons text-base">tune</span> {dict.filters}
                         </button>
 
                         <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg whitespace-nowrap opacity-0 md:group-hover:opacity-100 transition-opacity z-[100] pointer-events-none shadow-xl border border-gray-700">
-                            {hasFilters ? `${activeFiltersCount} filter${activeFiltersCount === 1 ? '' : 's'} selected` : 'No filters selected'}
+                            {hasFilters ? (activeFiltersCount === 1 ? dict.filtersSelected.replace('{count}', activeFiltersCount.toString()) : dict.filtersSelectedPlural.replace('{count}', activeFiltersCount.toString())) : dict.noFiltersSelected}
                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 border-[6px] border-transparent border-b-gray-900"></div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <FilterModal isOpen={isFilterOpen} onClose={() => setIsFilterOpen(false)} />
+            <FilterModal
+                isOpen={isFilterOpen}
+                onClose={() => setIsFilterOpen(false)}
+                filtersDict={filtersDict}
+                propertyTypes={propertyTypes}
+                amenitiesDict={amenitiesDict}
+            />
         </section>
     );
 }

@@ -1,0 +1,53 @@
+{
+    "nav": {
+        "buy": "Buy",
+        "rent": "Rent",
+        "sell": "Sell",
+        "savedHomes": "Saved Homes"
+    },
+    "hero": {
+        "titleStart": "Find your",
+        "titleHighlight": "sanctuary",
+        "searchPlaceholder": "Search by city, neighborhood, or address...",
+        "searchButton": "Search",
+        "filters": "Filters",
+        "noFiltersSelected": "No filters selected",
+        "filtersSelected": "{count} filter selected",
+        "filtersSelectedPlural": "{count} filters selected"
+    },
+    "propertyTypes": {
+        "all": "All",
+        "house": "House",
+        "apartment": "Apartment",
+        "villa": "Villa",
+        "condo": "Condo",
+        "townhouse": "Townhouse",
+        "anyType": "Any Type",
+        "forSale": "For Sale",
+        "forRent": "For Rent"
+    },
+    "filters": {
+        "title": "Filters",
+        "location": "Location",
+        "locationPlaceholder": "City, neighborhood, or address",
+        "priceRange": "Price Range",
+        "selectRange": "Select Range",
+        "minPrice": "Min Price",
+        "maxPrice": "Max Price",
+        "any": "Any",
+        "propertyType": "Property Type",
+        "bedrooms": "Bedrooms",
+        "bathrooms": "Bathrooms",
+        "amenities": "Amenities & Features",
+        "clearAll": "Clear all filters",
+        "applyFilters": "Apply Filters"
+    },
+    "amenities": {
+        "swimmingPool": "Swimming Pool",
+        "gym": "Gym",
+        "parking": "Parking",
+        "airConditioning": "Air Conditioning",
+        "highSpeedWifi": "High-speed Wifi",
+        "patioTerrace": "Patio / Terrace"
+    }
+}

@@ -4,6 +4,8 @@ import { FeaturedCollections } from '@/components/FeaturedCollections';
 import { NewInMarket } from '@/components/NewInMarket';
 import { getNewProperties } from '@/lib/properties';
 import { Suspense } from 'react';
+import { cookies } from 'next/headers';
+import { getDictionary } from '@/lib/dictionaries';
 
 const PAGE_SIZE = 6;
 
@@ -14,6 +16,10 @@ interface HomeProps {
 export default async function Home({ searchParams }: HomeProps) {
     const params = await searchParams;
     const page = Math.max(1, parseInt(params.page ?? '1', 10) || 1);
+
+    const cookieStore = await cookies();
+    const locale = cookieStore.get('LOCALE')?.value || 'en';
+    const dict = await getDictionary(locale);
 
     const query = params.query;
     const minPrice = params.minPrice ? parseInt(params.minPrice, 10) : undefined;
@@ -47,10 +53,10 @@ export default async function Home({ searchParams }: HomeProps) {
 
     return (
         <>
-            <NavBar />
+            <NavBar dict={dict.nav} locale={locale} />
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
                 <Suspense fallback={null}>
-                    <HeroSection />
+                    <HeroSection dict={dict.hero} propertyTypes={dict.propertyTypes} filtersDict={dict.filters} amenitiesDict={dict.amenities} />
                 </Suspense>
                 {!hasActiveFilters && <FeaturedCollections />}
                 <Suspense fallback={null}>
