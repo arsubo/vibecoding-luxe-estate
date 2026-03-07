@@ -1,57 +1,75 @@
 import { getAdminUsers } from '@/app/actions/admin-actions'
-import UserRoleRow from './UserRoleRow'
+import UserCard from './UserRoleRow'
+import { cookies } from 'next/headers'
+import { getDictionary } from '@/lib/dictionaries'
 
 export const dynamic = 'force-dynamic'
 
 export default async function AdminUsersPage() {
+    const cookieStore = await cookies()
+    const locale = cookieStore.get('LOCALE')?.value || 'en'
+    const dict = await getDictionary(locale)
+    const adminDict = dict.admin.users
+
     const { data: users, error, success } = await getAdminUsers()
 
     if (!success) {
         return (
-            <div className="p-6 bg-red-50 text-red-600 rounded-md">
-                <h2 className="text-xl font-bold mb-2">Error loading users</h2>
-                <p>{error}</p>
+            <div className="p-6 bg-red-50 text-red-600 rounded-xl border border-red-100">
+                <h2 className="text-xl font-bold mb-1">{adminDict.errorLoading}</h2>
+                <p className="text-sm">{error}</p>
             </div>
         )
     }
 
-    return (
-        <div className="w-full max-w-6xl mx-auto space-y-6">
-            <header>
-                <h1 className="text-3xl font-bold text-gray-900 font-serif">Manage Users</h1>
-                <p className="text-gray-600 mt-2">View and edit user roles across the platform. Assigning the admin role gives full access to this dashboard.</p>
-            </header>
+    const totalUsers = users?.length ?? 0
+    const adminCount = users?.filter((u: any) => u.role === 'admin').length ?? 0
 
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-                <div className="overflow-x-auto w-full">
-                    <table className="w-full text-left border-collapse">
-                        <thead>
-                            <tr className="bg-gray-50 border-b border-gray-200">
-                                <th className="p-4 text-sm font-semibold text-gray-600">User ID</th>
-                                <th className="p-4 text-sm font-semibold text-gray-600">Email</th>
-                                <th className="p-4 text-sm font-semibold text-gray-600">Created At</th>
-                                <th className="p-4 text-sm font-semibold text-gray-600 text-right">Role</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-200">
-                            {users && users.length > 0 ? (
-                                users.map((user: any) => (
-                                    <UserRoleRow
-                                        key={user.id}
-                                        user={user}
-                                    />
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan={4} className="p-8 text-center text-gray-500">
-                                        No users found.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
+    return (
+        <div className="space-y-6">
+
+            {/* ── Header ── */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight text-nordic-dark">{adminDict.title}</h1>
+                    <p className="text-nordic-muted mt-1 text-sm">
+                        {adminDict.subtitle} <span className="font-medium">{adminCount === 1 ? adminDict.adminCount.replace('{count}', adminCount.toString()) : adminDict.adminCountPlural.replace('{count}', adminCount.toString())}</span> · <span className="font-medium">{adminDict.totalCount.replace('{count}', totalUsers.toString())}</span>
+                    </p>
                 </div>
+                <button className="bg-mosque hover:bg-mosque/90 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-md transition-all hover:-translate-y-0.5 inline-flex items-center gap-2">
+                    <span className="material-icons text-base">person_add</span>
+                    {adminDict.addUser}
+                </button>
             </div>
+
+            {/* ── Column Labels ── */}
+            <div className="hidden md:grid grid-cols-12 gap-4 px-5 text-xs font-semibold uppercase tracking-wider text-nordic-dark/40">
+                <div className="col-span-4">{adminDict.details}</div>
+                <div className="col-span-3">{adminDict.roleStatus}</div>
+                <div className="col-span-3">{adminDict.info}</div>
+                <div className="col-span-2 text-right">{adminDict.actions}</div>
+            </div>
+
+            {/* ── Cards ── */}
+            <div className="space-y-3">
+                {users && users.length > 0 ? (
+                    users.map((user: any) => (
+                        <UserCard key={user.id} user={user} dict={adminDict} locale={locale} />
+                    ))
+                ) : (
+                    <div className="py-20 text-center bg-white rounded-xl border border-gray-100">
+                        <span className="material-icons text-5xl text-gray-200 mb-3 block">group</span>
+                        <p className="text-nordic-muted font-medium">{adminDict.noUsers}</p>
+                    </div>
+                )}
+            </div>
+
+            {/* ── Footer count ── */}
+            {totalUsers > 0 && (
+                <p className="text-sm text-nordic-dark/50 text-center">
+                    {totalUsers === 1 ? adminDict.showing.replace('{count}', totalUsers.toString()) : adminDict.showingPlural.replace('{count}', totalUsers.toString())}
+                </p>
+            )}
         </div>
     )
 }

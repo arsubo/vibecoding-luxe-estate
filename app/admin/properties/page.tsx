@@ -1,6 +1,8 @@
 import { createClient } from '@/utils/supabase/server'
 import Link from 'next/link'
 import { PropertyActions } from './PropertyActions'
+import { cookies } from 'next/headers'
+import { getDictionary } from '@/lib/dictionaries'
 
 const ITEMS_PER_PAGE = 8
 export const dynamic = 'force-dynamic'
@@ -10,6 +12,11 @@ export default async function AdminPropertiesPage({
 }: {
     searchParams: Promise<{ page?: string }>
 }) {
+    const cookieStore = await cookies()
+    const locale = cookieStore.get('LOCALE')?.value || 'en'
+    const dict = await getDictionary(locale)
+    const adminDict = dict.admin.properties
+
     const { page: pageStr } = await searchParams
     const page = Math.max(1, parseInt(pageStr || '1', 10))
     const from = (page - 1) * ITEMS_PER_PAGE
@@ -45,23 +52,23 @@ export default async function AdminPropertiesPage({
             {/* ── Header ── */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-nordic-dark tracking-tight">Properties</h1>
-                    <p className="text-nordic-muted mt-1 text-sm">Manage your portfolio and track performance.</p>
+                    <h1 className="text-3xl font-bold text-nordic-dark tracking-tight">{adminDict.title}</h1>
+                    <p className="text-nordic-muted mt-1 text-sm">{adminDict.subtitle}</p>
                 </div>
                 <div className="flex items-center gap-3">
                     {/* Placeholder — add /admin/properties/new when ready */}
                     <button className="bg-mosque hover:bg-mosque/90 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-md transition-all hover:-translate-y-0.5 inline-flex items-center gap-2">
                         <span className="material-icons text-base">add</span>
-                        Add New Property
+                        {adminDict.addNew}
                     </button>
                 </div>
             </div>
 
             {/* ── Stat Cards ── */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <StatCard icon="apartment" label="Total Listings" value={totalCount || 0} iconClass="bg-mosque/10 text-mosque" />
-                <StatCard icon="sell" label="For Sale" value={saleCount || 0} iconClass="bg-[#D9ECC8] text-mosque" />
-                <StatCard icon="key" label="For Rent" value={rentCount || 0} iconClass="bg-blue-50 text-blue-600" />
+                <StatCard icon="apartment" label={adminDict.stats.total} value={totalCount || 0} iconClass="bg-mosque/10 text-mosque" />
+                <StatCard icon="sell" label={adminDict.stats.sale} value={saleCount || 0} iconClass="bg-[#D9ECC8] text-mosque" />
+                <StatCard icon="key" label={adminDict.stats.rent} value={rentCount || 0} iconClass="bg-blue-50 text-blue-600" />
             </div>
 
             {/* ── Property List ── */}
@@ -69,10 +76,10 @@ export default async function AdminPropertiesPage({
 
                 {/* Table header */}
                 <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-4 bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    <div className="col-span-6">Property Details</div>
-                    <div className="col-span-2">Price</div>
-                    <div className="col-span-2">Type</div>
-                    <div className="col-span-2 text-right">Actions</div>
+                    <div className="col-span-6">{adminDict.table.details}</div>
+                    <div className="col-span-2">{adminDict.table.price}</div>
+                    <div className="col-span-2">{adminDict.table.type}</div>
+                    <div className="col-span-2 text-right">{adminDict.table.actions}</div>
                 </div>
 
                 {/* Rows */}
@@ -104,15 +111,15 @@ export default async function AdminPropertiesPage({
                                     <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-400">
                                         <span className="flex items-center gap-1">
                                             <span className="material-icons text-[14px]">bed</span>
-                                            {property.beds} Beds
+                                            {property.beds} {adminDict.table.beds}
                                         </span>
                                         <span className="w-1 h-1 rounded-full bg-gray-300" />
                                         <span className="flex items-center gap-1">
                                             <span className="material-icons text-[14px]">bathtub</span>
-                                            {property.baths} Baths
+                                            {property.baths} {adminDict.table.baths}
                                         </span>
                                         <span className="w-1 h-1 rounded-full bg-gray-300" />
-                                        <span>{Number(property.area).toLocaleString()} sqft</span>
+                                        <span>{Number(property.area).toLocaleString()} {adminDict.table.sqft}</span>
                                     </div>
                                 </div>
                             </div>
@@ -123,25 +130,25 @@ export default async function AdminPropertiesPage({
                                     {property.price_formatted || `$${Number(property.price).toLocaleString()}`}
                                 </div>
                                 {property.is_featured && (
-                                    <div className="text-xs text-mosque font-medium mt-0.5">★ Featured</div>
+                                    <div className="text-xs text-mosque font-medium mt-0.5">★ {adminDict.table.featured}</div>
                                 )}
                             </div>
 
                             {/* Type Badge */}
                             <div className="col-span-6 md:col-span-2">
-                                <TypeBadge type={property.type} badge={property.badge} />
+                                <TypeBadge type={property.type} badge={property.badge} dict={adminDict} />
                             </div>
 
                             {/* Actions */}
                             <div className="col-span-12 md:col-span-2">
-                                <PropertyActions propertyId={property.id} slug={property.slug} />
+                                <PropertyActions propertyId={property.id} slug={property.slug} dict={adminDict} />
                             </div>
                         </div>
                     ))
                 ) : (
                     <div className="px-6 py-20 text-center text-gray-500">
                         <span className="material-icons text-5xl text-gray-200 mb-3 block">apartment</span>
-                        <p className="font-medium">No properties found</p>
+                        <p className="font-medium">{adminDict.noProperties}</p>
                     </div>
                 )}
 
@@ -149,14 +156,10 @@ export default async function AdminPropertiesPage({
                 {totalPages > 1 && (
                     <div className="px-6 py-4 border-t border-gray-100 flex items-center justify-between bg-gray-50">
                         <div className="text-sm text-gray-500">
-                            Showing{' '}
-                            <span className="font-medium text-nordic-dark">{from + 1}</span>
-                            {' '}to{' '}
-                            <span className="font-medium text-nordic-dark">
-                                {Math.min(to + 1, totalCount || 0)}
-                            </span>
-                            {' '}of{' '}
-                            <span className="font-medium text-nordic-dark">{totalCount || 0}</span> results
+                            {adminDict.pagination
+                                .replace('{from}', (from + 1).toString())
+                                .replace('{to}', Math.min(to + 1, totalCount || 0).toString())
+                                .replace('{total}', (totalCount || 0).toString())}
                         </div>
                         <div className="flex gap-2">
                             {page > 1 && (
@@ -164,7 +167,7 @@ export default async function AdminPropertiesPage({
                                     href={`?page=${page - 1}`}
                                     className="px-3 py-1 text-sm border border-gray-200 rounded-md text-gray-600 hover:bg-white transition-colors"
                                 >
-                                    Previous
+                                    {adminDict.prev}
                                 </Link>
                             )}
                             {page < totalPages && (
@@ -172,7 +175,7 @@ export default async function AdminPropertiesPage({
                                     href={`?page=${page + 1}`}
                                     className="px-3 py-1 text-sm border border-gray-200 rounded-md text-gray-600 hover:bg-white transition-colors"
                                 >
-                                    Next
+                                    {adminDict.next}
                                 </Link>
                             )}
                         </div>
@@ -201,8 +204,8 @@ function StatCard({
     )
 }
 
-function TypeBadge({ type, badge }: { type: string; badge?: string | null }) {
-    const label = badge || (type === 'sale' ? 'For Sale' : 'For Rent')
+function TypeBadge({ type, badge, dict }: { type: string; badge?: string | null; dict: any }) {
+    const label = badge || (type === 'sale' ? dict.stats.sale : dict.stats.rent)
 
     if (type === 'sale') {
         return (

@@ -106,5 +106,73 @@
         "privacy": "Privacy Policy",
         "terms": "Terms of Service",
         "help": "Help Center"
+    },
+    "admin": {
+        "nav": {
+            "dashboard": "Dashboard",
+            "properties": "Properties",
+            "users": "Users",
+            "backToStore": "Storefront"
+        },
+        "dashboard": {
+            "title": "Admin Panel",
+            "subtitle": "Select a section to manage.",
+            "manageProperties": "Manage Listings",
+            "managePropertiesDesc": "Manage listings and portfolio",
+            "manageUsers": "Manage Users",
+            "manageUsersDesc": "View and manage user roles"
+        },
+        "users": {
+            "title": "User Directory",
+            "subtitle": "Manage user access and roles.",
+            "adminCount": "{count} admin",
+            "adminCountPlural": "{count} admins",
+            "totalCount": "{count} total",
+            "addUser": "Add User",
+            "details": "User Details",
+            "roleStatus": "Role & Status",
+            "info": "Info",
+            "actions": "Actions",
+            "noUsers": "No users found",
+            "showing": "Showing {count} user",
+            "showingPlural": "Showing {count} users",
+            "active": "Active",
+            "joined": "Joined",
+            "access": "Access",
+            "changeRole": "Change Role",
+            "updating": "Updating...",
+            "roles": {
+                "admin": "Administrator",
+                "user": "User"
+            },
+            "errorLoading": "Error loading users"
+        },
+        "properties": {
+            "title": "Properties",
+            "subtitle": "Manage your portfolio and track performance.",
+            "addNew": "Add New Property",
+            "stats": {
+                "total": "Total Listings",
+                "sale": "For Sale",
+                "rent": "For Rent"
+            },
+            "table": {
+                "details": "Property Details",
+                "price": "Price",
+                "type": "Type",
+                "actions": "Actions",
+                "beds": "Beds",
+                "baths": "Baths",
+                "sqft": "sqft",
+                "featured": "Featured"
+            },
+            "noProperties": "No properties found",
+            "pagination": "Showing {from} to {to} of {total} results",
+            "prev": "Previous",
+            "next": "Next",
+            "delete": "Delete Property",
+            "view": "View Property",
+            "confirmDelete": "Click again to confirm"
+        }
     }
 }

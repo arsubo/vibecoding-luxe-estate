@@ -1,69 +1,46 @@
-import { createClient } from '@/utils/supabase/server'
+import Link from 'next/link'
+import { cookies } from 'next/headers'
+import { getDictionary } from '@/lib/dictionaries'
 
-export const dynamic = 'force-dynamic'
-
-export default async function AdminDashboardPage() {
-    const supabase = await createClient()
-
-    const { data: properties, error } = await supabase
-        .from('properties')
-        .select('*')
-        .order('created_at', { ascending: false })
-
-    if (error) {
-        console.error('Error fetching properties', error)
-    }
+export default async function AdminPage() {
+    const cookieStore = await cookies()
+    const locale = cookieStore.get('LOCALE')?.value || 'en'
+    const dict = await getDictionary(locale)
+    const adminDict = dict.admin.dashboard
 
     return (
-        <div className="w-full max-w-6xl mx-auto space-y-6">
-            <header>
-                <h1 className="text-3xl font-bold text-gray-900 font-serif">Properties Dashboard</h1>
-                <p className="text-gray-600 mt-2">View all registered real estate properties.</p>
-            </header>
+        <div className="space-y-6">
+            <div>
+                <h1 className="text-3xl font-bold text-nordic-dark tracking-tight">{adminDict.title}</h1>
+                <p className="text-nordic-muted mt-1 text-sm">{adminDict.subtitle}</p>
+            </div>
 
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-                <div className="overflow-x-auto w-full">
-                    <table className="w-full text-left border-collapse">
-                        <thead>
-                            <tr className="bg-gray-50 border-b border-gray-200">
-                                <th className="p-4 text-sm font-semibold text-gray-600">ID</th>
-                                <th className="p-4 text-sm font-semibold text-gray-600">Title</th>
-                                <th className="p-4 text-sm font-semibold text-gray-600">Price</th>
-                                <th className="p-4 text-sm font-semibold text-gray-600">Location</th>
-                                <th className="p-4 text-sm font-semibold text-gray-600">Type</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-200">
-                            {properties && properties.length > 0 ? (
-                                properties.map((property) => (
-                                    <tr key={property.id} className="hover:bg-gray-50 transition-colors">
-                                        <td className="p-4 text-sm text-gray-500 font-mono truncate max-w-[120px]" title={property.id}>
-                                            {property.id.substring(0, 8)}...
-                                        </td>
-                                        <td className="p-4 text-sm text-gray-900 font-medium">
-                                            {property.title}
-                                        </td>
-                                        <td className="p-4 text-sm text-gray-600">
-                                            ${property.price.toLocaleString()}
-                                        </td>
-                                        <td className="p-4 text-sm text-gray-600">
-                                            {property.location}
-                                        </td>
-                                        <td className="p-4 text-sm text-gray-600 capitalize">
-                                            {property.type}
-                                        </td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan={5} className="p-8 text-center text-gray-500">
-                                        No properties found.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl">
+                <Link
+                    href="/admin/properties"
+                    className="group bg-white rounded-xl border border-gray-200 shadow-sm p-8 flex flex-col items-center gap-4 hover:border-mosque hover:shadow-md transition-all hover:-translate-y-1"
+                >
+                    <div className="w-14 h-14 rounded-full bg-mosque/10 flex items-center justify-center text-mosque group-hover:bg-mosque group-hover:text-white transition-all">
+                        <span className="material-icons text-3xl">apartment</span>
+                    </div>
+                    <div className="text-center">
+                        <h2 className="text-lg font-bold text-nordic-dark group-hover:text-mosque transition-colors">{adminDict.manageProperties}</h2>
+                        <p className="text-sm text-nordic-muted mt-1">{adminDict.managePropertiesDesc}</p>
+                    </div>
+                </Link>
+
+                <Link
+                    href="/admin/users"
+                    className="group bg-white rounded-xl border border-gray-200 shadow-sm p-8 flex flex-col items-center gap-4 hover:border-mosque hover:shadow-md transition-all hover:-translate-y-1"
+                >
+                    <div className="w-14 h-14 rounded-full bg-mosque/10 flex items-center justify-center text-mosque group-hover:bg-mosque group-hover:text-white transition-all">
+                        <span className="material-icons text-3xl">manage_accounts</span>
+                    </div>
+                    <div className="text-center">
+                        <h2 className="text-lg font-bold text-nordic-dark group-hover:text-mosque transition-colors">{adminDict.manageUsers}</h2>
+                        <p className="text-sm text-nordic-muted mt-1">{adminDict.manageUsersDesc}</p>
+                    </div>
+                </Link>
             </div>
         </div>
     )

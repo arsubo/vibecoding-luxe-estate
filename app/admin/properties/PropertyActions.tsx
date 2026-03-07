@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { deleteProperty } from './actions'
 import Link from 'next/link'
 
-export function PropertyActions({ propertyId, slug }: { propertyId: string; slug: string }) {
+export function PropertyActions({ propertyId, slug, dict }: { propertyId: string; slug: string; dict: any }) {
     const [confirming, setConfirming] = useState(false)
     const [loading, setLoading] = useState(false)
     const router = useRouter()
@@ -28,7 +28,7 @@ export function PropertyActions({ propertyId, slug }: { propertyId: string; slug
                 href={`/properties/${slug}`}
                 target="_blank"
                 className="p-2 rounded-lg text-gray-400 hover:text-mosque hover:bg-[#D9ECC8]/40 transition-all"
-                title="View Property"
+                title={dict.view}
             >
                 <span className="material-icons text-xl">open_in_new</span>
             </Link>
@@ -36,10 +36,10 @@ export function PropertyActions({ propertyId, slug }: { propertyId: string; slug
                 onClick={handleDelete}
                 disabled={loading}
                 className={`p-2 rounded-lg transition-all ${confirming
-                        ? 'text-red-600 bg-red-50 ring-1 ring-red-200'
-                        : 'text-gray-400 hover:text-red-600 hover:bg-red-50'
+                    ? 'text-red-600 bg-red-50 ring-1 ring-red-200'
+                    : 'text-gray-400 hover:text-red-600 hover:bg-red-50'
                     }`}
-                title={confirming ? 'Click again to confirm' : 'Delete Property'}
+                title={confirming ? dict.confirmDelete : dict.delete}
             >
                 {loading ? (
                     <span className="material-icons text-xl animate-spin">progress_activity</span>

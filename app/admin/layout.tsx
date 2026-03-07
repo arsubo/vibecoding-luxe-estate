@@ -1,62 +1,84 @@
 import Link from 'next/link'
-import { ReactNode } from 'react'
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
+import { AdminNavLinks } from './AdminNavLinks'
+import { cookies } from 'next/headers'
+import { getDictionary } from '@/lib/dictionaries'
 
-export default async function AdminLayout({ children }: { children: ReactNode }) {
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
     const supabase = await createClient()
-    const {
-        data: { user },
-    } = await supabase.auth.getUser()
+    const { data: { user } } = await supabase.auth.getUser()
 
-    if (!user) {
-        redirect('/')
-    }
+    if (!user) redirect('/')
 
-    // Use SECURITY DEFINER RPC to bypass RLS — direct SELECT can silently
-    // return null if the auth JWT context doesn't propagate correctly.
     const { data: role } = await supabase.rpc('get_my_role')
+    if (role !== 'admin') redirect('/')
 
-    if (role !== 'admin') {
-        redirect('/')
-    }
+    const cookieStore = await cookies()
+    const locale = cookieStore.get('LOCALE')?.value || 'en'
+    const dict = await getDictionary(locale)
+    const adminDict = dict.admin
+
+    const avatarUrl = user.user_metadata?.avatar_url
+        || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.email || 'Admin')}&background=006655&color=fff&bold=true`
+
+
 
     return (
-        <div className="flex min-h-screen bg-gray-50 flex-col md:flex-row">
-            {/* Sidebar */}
-            <aside className="w-full md:w-64 bg-white border-r border-gray-200 shadow-sm flex flex-col p-4">
-                <h2 className="text-xl text-mosque font-bold mb-6 font-serif">Luxe Administrator</h2>
-                <nav className="flex flex-col gap-2">
-                    <Link
-                        href="/admin"
-                        className="px-4 py-2 text-gray-700 rounded hover:bg-mosque hover:text-white transition-colors"
-                    >
-                        Dashboard
-                    </Link>
-                    <Link
-                        href="/admin/properties"
-                        className="px-4 py-2 text-gray-700 rounded hover:bg-mosque hover:text-white transition-colors"
-                    >
-                        Properties
-                    </Link>
-                    <Link
-                        href="/admin/users"
-                        className="px-4 py-2 text-gray-700 rounded hover:bg-mosque hover:text-white transition-colors"
-                    >
-                        Manage Users
-                    </Link>
-                    <hr className="my-4 border-gray-200" />
-                    <Link
-                        href="/"
-                        className="px-4 py-2 text-gray-500 rounded hover:bg-gray-100 transition-colors"
-                    >
-                        Return to Storefront
-                    </Link>
-                </nav>
-            </aside>
+        <div className="min-h-screen bg-background-light flex flex-col">
 
-            {/* Main Content */}
-            <main className="flex-1 p-6 md:p-8 overflow-y-auto w-full">
+            {/* ── Top Navbar ── */}
+            <nav className="sticky top-0 z-50 bg-white border-b border-nordic-dark/5 shadow-sm">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="flex items-center justify-between h-16">
+
+                        {/* Logo + Nav Links */}
+                        <div className="flex items-center gap-10">
+                            <Link href="/admin" className="flex items-center gap-2 flex-shrink-0">
+                                <div className="w-8 h-8 rounded-lg bg-mosque flex items-center justify-center">
+                                    <span className="material-icons text-white text-lg">apartment</span>
+                                </div>
+                                <span className="font-bold text-lg text-nordic-dark tracking-tight hidden sm:block">
+                                    LuxeEstate
+                                </span>
+                            </Link>
+
+                            <AdminNavLinks dict={adminDict.nav} />
+                        </div>
+
+                        {/* Right: user info + avatar + back link */}
+                        <div className="flex items-center gap-4">
+                            <Link
+                                href="/"
+                                className="hidden sm:flex items-center gap-1 text-xs text-nordic-dark/40 hover:text-mosque transition-colors"
+                            >
+                                <span className="material-icons text-sm">arrow_back</span>
+                                {adminDict.nav.backToStore}
+                            </Link>
+
+                            <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
+                                <div className="hidden sm:flex flex-col items-end">
+                                    <span className="text-sm font-semibold text-nordic-dark leading-tight truncate max-w-[180px]">
+                                        {user.email}
+                                    </span>
+                                    <span className="text-xs text-mosque font-medium capitalize">{role}</span>
+                                </div>
+                                <div className="h-9 w-9 rounded-full overflow-hidden ring-2 ring-mosque/20 flex-shrink-0">
+                                    <img
+                                        src={avatarUrl}
+                                        alt="Admin"
+                                        className="h-full w-full object-cover"
+                                        referrerPolicy="no-referrer"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            {/* ── Page Content ── */}
+            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {children}
             </main>
         </div>

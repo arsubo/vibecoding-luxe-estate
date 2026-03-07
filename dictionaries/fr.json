@@ -106,5 +106,73 @@
         "privacy": "Politique de Confidentialité",
         "terms": "Conditions d'Utilisation",
         "help": "Centre d'Aide"
+    },
+    "admin": {
+        "nav": {
+            "dashboard": "Tableau de Bord",
+            "properties": "Propriétés",
+            "users": "Utilisateurs",
+            "backToStore": "Boutique"
+        },
+        "dashboard": {
+            "title": "Panneau d'Administration",
+            "subtitle": "Sélectionnez une section à gérer.",
+            "manageProperties": "Gérer les Listes",
+            "managePropertiesDesc": "Gérer les listes et le portefeuille",
+            "manageUsers": "Gérer les Utilisateurs",
+            "manageUsersDesc": "Voir et gérer les rôles des utilisateurs"
+        },
+        "users": {
+            "title": "Annuaire des Utilisateurs",
+            "subtitle": "Gérer l'accès et les rôles des utilisateurs.",
+            "adminCount": "{count} administrateur",
+            "adminCountPlural": "{count} administrateurs",
+            "totalCount": "{count} au total",
+            "addUser": "Ajouter un Utilisateur",
+            "details": "Détails de l'Utilisateur",
+            "roleStatus": "Rôle et Statut",
+            "info": "Informations",
+            "actions": "Actions",
+            "noUsers": "Aucun utilisateur trouvé",
+            "showing": "Affichage de {count} utilisateur",
+            "showingPlural": "Affichage de {count} utilisateurs",
+            "active": "Actif",
+            "joined": "Inscrit le",
+            "access": "Accès",
+            "changeRole": "Changer le Rôle",
+            "updating": "Mise à jour...",
+            "roles": {
+                "admin": "Administrateur",
+                "user": "Utilisateur"
+            },
+            "errorLoading": "Erreur lors du chargement des utilisateurs"
+        },
+        "properties": {
+            "title": "Propriétés",
+            "subtitle": "Gérez votre portefeuille et suivez les performances.",
+            "addNew": "Ajouter une Nouvelle Propriété",
+            "stats": {
+                "total": "Total des Annonces",
+                "sale": "À Vendre",
+                "rent": "À Louer"
+            },
+            "table": {
+                "details": "Détails de la Propriété",
+                "price": "Prix",
+                "type": "Type",
+                "actions": "Actions",
+                "beds": "Ch.",
+                "baths": "Sdb",
+                "sqft": "m²",
+                "featured": "En Vedette"
+            },
+            "noProperties": "Aucune propriété trouvée",
+            "pagination": "Affichage de {from} à {to} sur {total} résultats",
+            "prev": "Précédent",
+            "next": "Suivant",
+            "delete": "Supprimer la Propriété",
+            "view": "Voir la Propriété",
+            "confirmDelete": "Cliquez à nouveau pour confirmer"
+        }
     }
 }

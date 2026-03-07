@@ -106,5 +106,73 @@
         "privacy": "Política de Privacidad",
         "terms": "Términos de Servicio",
         "help": "Centro de Ayuda"
+    },
+    "admin": {
+        "nav": {
+            "dashboard": "Panel",
+            "properties": "Propiedades",
+            "users": "Usuarios",
+            "backToStore": "Tienda"
+        },
+        "dashboard": {
+            "title": "Panel de Administración",
+            "subtitle": "Seleccione una sección para gestionar.",
+            "manageProperties": "Gestionar Listados",
+            "managePropertiesDesc": "Gestionar listados y portafolio",
+            "manageUsers": "Gestionar Usuarios",
+            "manageUsersDesc": "Ver y gestionar roles de usuario"
+        },
+        "users": {
+            "title": "Directorio de Usuarios",
+            "subtitle": "Gestionar acceso y roles de usuario.",
+            "adminCount": "{count} administrador",
+            "adminCountPlural": "{count} administradores",
+            "totalCount": "{count} en total",
+            "addUser": "Añadir Usuario",
+            "details": "Detalles del Usuario",
+            "roleStatus": "Rol y Estado",
+            "info": "Información",
+            "actions": "Acciones",
+            "noUsers": "No se encontraron usuarios",
+            "showing": "Mostrando {count} usuario",
+            "showingPlural": "Mostrando {count} usuarios",
+            "active": "Activo",
+            "joined": "Se unió",
+            "access": "Acceso",
+            "changeRole": "Cambiar Rol",
+            "updating": "Actualizando...",
+            "roles": {
+                "admin": "Administrador",
+                "user": "Usuario"
+            },
+            "errorLoading": "Error al cargar usuarios"
+        },
+        "properties": {
+            "title": "Propiedades",
+            "subtitle": "Gestione su portafolio y realice un seguimiento del rendimiento.",
+            "addNew": "Añadir Nueva Propiedad",
+            "stats": {
+                "total": "Listados Totales",
+                "sale": "En Venta",
+                "rent": "En Alquiler"
+            },
+            "table": {
+                "details": "Detalles de la Propiedad",
+                "price": "Precio",
+                "type": "Tipo",
+                "actions": "Acciones",
+                "beds": "Hab.",
+                "baths": "Baños",
+                "sqft": "m²",
+                "featured": "Destacado"
+            },
+            "noProperties": "No se encontraron propiedades",
+            "pagination": "Mostrando {from} a {to} de {total} resultados",
+            "prev": "Anterior",
+            "next": "Siguiente",
+            "delete": "Eliminar Propiedad",
+            "view": "Ver Propiedad",
+            "confirmDelete": "Haga clic de nuevo para confirmar"
+        }
     }
 }
