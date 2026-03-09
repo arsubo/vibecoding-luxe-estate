@@ -51,9 +51,7 @@ export function NavBar({ dict, locale }: NavBarProps) {
         return () => subscription.unsubscribe();
     }, []);
 
-    const handleSignOut = async () => {
-        await supabase.auth.signOut();
-    };
+
 
     return (
         <nav className="sticky top-0 z-50 bg-background-light/95 backdrop-blur-md border-b border-nordic-dark/10 ">
@@ -106,13 +104,15 @@ export function NavBar({ dict, locale }: NavBarProps) {
                                             {user.email}
                                         </p>
                                     </div>
-                                    <button
-                                        onClick={handleSignOut}
-                                        className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors flex items-center gap-2"
-                                    >
-                                        <span className="material-icons text-sm">logout</span>
-                                        {dict.signOut}
-                                    </button>
+                                    <form action="/auth/signout" method="POST" className="w-full">
+                                        <button
+                                            type="submit"
+                                            className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors flex items-center gap-2"
+                                        >
+                                            <span className="material-icons text-sm">logout</span>
+                                            {dict.signOut}
+                                        </button>
+                                    </form>
                                 </div>
                                 {isAdmin && (
                                     <Link
