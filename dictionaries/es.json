@@ -156,7 +156,8 @@
             "stats": {
                 "total": "Listados Totales",
                 "sale": "En Venta",
-                "rent": "En Alquiler"
+                "rent": "En Alquiler",
+                "inactive": "Inactivas"
             },
             "table": {
                 "details": "Detalles de la Propiedad",
@@ -176,6 +177,10 @@
             "edit": "Editar Propiedad",
             "view": "Ver Propiedad",
             "confirmDelete": "Haga clic de nuevo para confirmar",
+            "deactivate": "Desactivar Propiedad",
+            "activate": "Activar Propiedad",
+            "confirmDeactivate": "Haga clic de nuevo para desactivar",
+            "inactive": "Inactiva",
             "form": {
                 "successCreate": "¡Propiedad creada con éxito!",
                 "successUpdate": "¡Propiedad actualizada con éxito!",

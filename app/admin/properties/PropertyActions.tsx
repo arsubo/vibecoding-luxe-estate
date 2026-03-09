@@ -2,22 +2,33 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { deleteProperty } from './actions'
+import { togglePropertyActive } from './actions'
 import Link from 'next/link'
 
-export function PropertyActions({ propertyId, slug, dict }: { propertyId: string; slug: string; dict: any }) {
+export function PropertyActions({
+    propertyId,
+    slug,
+    isActive,
+    dict,
+}: {
+    propertyId: string
+    slug: string
+    isActive: boolean
+    dict: any
+}) {
     const [confirming, setConfirming] = useState(false)
     const [loading, setLoading] = useState(false)
     const router = useRouter()
 
-    const handleDelete = async () => {
-        if (!confirming) {
+    const handleToggle = async () => {
+        // Only require double-click confirmation when deactivating
+        if (isActive && !confirming) {
             setConfirming(true)
             setTimeout(() => setConfirming(false), 3000)
             return
         }
         setLoading(true)
-        await deleteProperty(propertyId)
+        await togglePropertyActive(propertyId, isActive)
         setLoading(false)
         router.refresh()
     }
@@ -39,21 +50,37 @@ export function PropertyActions({ propertyId, slug, dict }: { propertyId: string
             >
                 <span className="material-icons text-xl">edit</span>
             </Link>
+
+            {/* Activate / Deactivate toggle */}
             <button
-                onClick={handleDelete}
+                onClick={handleToggle}
                 disabled={loading}
-                className={`p-2 rounded-lg transition-all ${confirming
-                    ? 'text-red-600 bg-red-50 ring-1 ring-red-200'
-                    : 'text-gray-400 hover:text-red-600 hover:bg-red-50'
+                className={`p-2 rounded-lg transition-all ${loading
+                        ? 'text-gray-300 cursor-not-allowed'
+                        : confirming
+                            ? 'text-red-600 bg-red-50 ring-1 ring-red-200'
+                            : isActive
+                                ? 'text-gray-400 hover:text-red-600 hover:bg-red-50'
+                                : 'text-green-600 bg-green-50 hover:bg-green-100'
                     }`}
-                title={confirming ? dict.confirmDelete : dict.delete}
+                title={
+                    loading
+                        ? '...'
+                        : confirming
+                            ? dict.confirmDeactivate
+                            : isActive
+                                ? dict.deactivate
+                                : dict.activate
+                }
             >
                 {loading ? (
                     <span className="material-icons text-xl animate-spin">progress_activity</span>
                 ) : confirming ? (
                     <span className="material-icons text-xl">warning</span>
+                ) : isActive ? (
+                    <span className="material-icons text-xl">visibility_off</span>
                 ) : (
-                    <span className="material-icons text-xl">delete_outline</span>
+                    <span className="material-icons text-xl">visibility</span>
                 )}
             </button>
         </div>

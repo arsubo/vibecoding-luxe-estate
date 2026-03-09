@@ -156,7 +156,8 @@
             "stats": {
                 "total": "Total Listings",
                 "sale": "For Sale",
-                "rent": "For Rent"
+                "rent": "For Rent",
+                "inactive": "Inactive"
             },
             "table": {
                 "details": "Property Details",
@@ -176,6 +177,10 @@
             "edit": "Edit Property",
             "view": "View Property",
             "confirmDelete": "Click again to confirm",
+            "deactivate": "Deactivate Property",
+            "activate": "Activate Property",
+            "confirmDeactivate": "Click again to deactivate",
+            "inactive": "Inactive",
             "form": {
                 "successCreate": "Property created successfully!",
                 "successUpdate": "Property updated successfully!",

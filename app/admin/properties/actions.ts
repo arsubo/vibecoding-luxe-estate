@@ -3,19 +3,20 @@
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 
-export async function deleteProperty(propertyId: string) {
+export async function togglePropertyActive(propertyId: string, currentlyActive: boolean) {
     const supabase = await createClient()
     const { error } = await supabase
         .from('properties')
-        .delete()
+        .update({ is_active: !currentlyActive })
         .eq('id', propertyId)
 
     if (error) {
-        console.error('[admin] Error deleting property:', error.message)
+        console.error('[admin] Error toggling property status:', error.message)
         return { success: false, error: error.message }
     }
 
     revalidatePath('/admin/properties')
+    revalidatePath('/')
     return { success: true }
 }
 

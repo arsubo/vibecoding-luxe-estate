@@ -49,16 +49,18 @@ export default async function AdminPropertiesPage({
         { count: totalCount },
         { count: saleCount },
         { count: rentCount },
+        { count: inactiveCount },
     ] = await Promise.all([
-        supabase.from('properties').select('*', { count: 'exact', head: true }),
-        supabase.from('properties').select('*', { count: 'exact', head: true }).eq('type', 'sale'),
-        supabase.from('properties').select('*', { count: 'exact', head: true }).eq('type', 'rent'),
+        supabase.from('properties').select('*', { count: 'exact', head: true }).eq('is_active', true),
+        supabase.from('properties').select('*', { count: 'exact', head: true }).eq('type', 'sale').eq('is_active', true),
+        supabase.from('properties').select('*', { count: 'exact', head: true }).eq('type', 'rent').eq('is_active', true),
+        supabase.from('properties').select('*', { count: 'exact', head: true }).eq('is_active', false),
     ])
 
     // ── Main Query with Dynamic Filters ──
     let query = supabase
         .from('properties')
-        .select('id, title, location, price, price_formatted, type, beds, baths, area, badge, images, slug, is_featured, created_at', { count: 'exact' })
+        .select('id, title, location, price, price_formatted, type, beds, baths, area, badge, images, slug, is_featured, is_active, created_at', { count: 'exact' })
 
     if (q) {
         query = query.or(`location.ilike.%${q}%,title.ilike.%${q}%`)
@@ -126,10 +128,11 @@ export default async function AdminPropertiesPage({
             </div>
 
             {/* ── Stat Cards ── */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <StatCard icon="apartment" label={adminDict.stats.total} value={totalCount || 0} iconClass="bg-mosque/10 text-mosque" />
                 <StatCard icon="sell" label={adminDict.stats.sale} value={saleCount || 0} iconClass="bg-[#D9ECC8] text-mosque" />
                 <StatCard icon="key" label={adminDict.stats.rent} value={rentCount || 0} iconClass="bg-blue-50 text-blue-600" />
+                <StatCard icon="visibility_off" label={adminDict.stats.inactive} value={inactiveCount || 0} iconClass="bg-red-50 text-red-400" />
             </div>
 
             {/* ── Property List ── */}
@@ -148,8 +151,7 @@ export default async function AdminPropertiesPage({
                     properties.map((property, idx) => (
                         <div
                             key={property.id}
-                            className={`group grid grid-cols-1 md:grid-cols-12 gap-4 px-6 py-5 hover:bg-background-light transition-colors items-center ${idx < properties.length - 1 ? 'border-b border-gray-100' : ''
-                                }`}
+                            className={`group grid grid-cols-1 md:grid-cols-12 gap-4 px-6 py-5 hover:bg-background-light transition-colors items-center ${idx < properties.length - 1 ? 'border-b border-gray-100' : ''} ${!property.is_active ? 'opacity-50 bg-gray-50/60' : ''}`}
                         >
                             {/* Property Details */}
                             <div className="col-span-12 md:col-span-6 flex gap-4 items-center">
@@ -163,11 +165,19 @@ export default async function AdminPropertiesPage({
                                     )}
                                 </div>
                                 <div className="min-w-0">
-                                    <Link href={`/properties/${property.slug}`} target="_blank">
-                                        <h3 className="text-base font-bold text-nordic-dark group-hover:text-mosque transition-colors line-clamp-1">
-                                            {property.title}
-                                        </h3>
-                                    </Link>
+                                    <div className="flex items-center gap-2">
+                                        <Link href={`/properties/${property.slug}`} target="_blank">
+                                            <h3 className="text-base font-bold text-nordic-dark group-hover:text-mosque transition-colors line-clamp-1">
+                                                {property.title}
+                                            </h3>
+                                        </Link>
+                                        {!property.is_active && (
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-600 border border-red-200 flex-shrink-0">
+                                                <span className="material-icons text-[10px] mr-0.5">visibility_off</span>
+                                                {adminDict.inactive}
+                                            </span>
+                                        )}
+                                    </div>
                                     <p className="text-sm text-nordic-muted mt-0.5 truncate">{property.location}</p>
                                     <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-400">
                                         <span className="flex items-center gap-1">
@@ -202,7 +212,12 @@ export default async function AdminPropertiesPage({
 
                             {/* Actions */}
                             <div className="col-span-12 md:col-span-2">
-                                <PropertyActions propertyId={property.id} slug={property.slug} dict={adminDict} />
+                                <PropertyActions
+                                    propertyId={property.id}
+                                    slug={property.slug}
+                                    isActive={property.is_active ?? true}
+                                    dict={adminDict}
+                                />
                             </div>
                         </div>
                     ))
