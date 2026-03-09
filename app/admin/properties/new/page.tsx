@@ -1,7 +1,13 @@
 import PropertyForm from '@/components/admin/PropertyForm';
 import Link from 'next/link';
+import { getDictionary } from '@/lib/dictionaries';
+import { cookies } from 'next/headers';
 
-export default function NewPropertyPage() {
+export default async function NewPropertyPage() {
+    const cookieStore = await cookies();
+    const locale = cookieStore.get('LOCALE')?.value || 'en';
+    const dict = await getDictionary(locale);
+
     return (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <header className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-gray-200 pb-8">
@@ -22,7 +28,7 @@ export default function NewPropertyPage() {
                 </div>
             </header>
 
-            <PropertyForm mode="create" />
+            <PropertyForm mode="create" dict={dict.admin.properties} />
         </main>
     );
 }

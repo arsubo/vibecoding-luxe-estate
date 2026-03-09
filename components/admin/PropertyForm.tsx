@@ -6,18 +6,22 @@ import { Property } from '@/lib/mock-data';
 import { createClient } from '@/utils/supabase/client';
 import { createProperty, updateProperty } from '@/app/admin/properties/actions';
 
+import { DynamicAdminMap } from './DynamicAdminMap';
+
 interface PropertyFormProps {
     property?: Property;
     mode: 'create' | 'edit';
+    dict: any; // Using any for simplicity, but could be typed
 }
 
-export default function PropertyForm({ property, mode }: PropertyFormProps) {
+export default function PropertyForm({ property, mode, dict }: PropertyFormProps) {
     const router = useRouter();
     const supabase = createClient();
     const [loading, setLoading] = useState(false);
     const [images, setImages] = useState<string[]>(property?.images || []);
     const [uploading, setUploading] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
+    const [toast, setToast] = useState<{ message: string, type: 'success' | 'error' | null }>({ message: '', type: null });
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // Form state
@@ -33,6 +37,8 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
         beds: property?.beds || 3,
         baths: property?.baths || 2,
         garage: property?.garage || 1,
+        lat: property?.lat || 37.4419,
+        lng: property?.lng || -122.1430,
         amenities: property?.amenities || [],
     });
 
@@ -138,7 +144,7 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
             location: formData.location,
             price: priceValue,
             price_formatted: formattedPrice,
-            type: formData.status.toUpperCase(), // Match DB Enum values (SALE, RENT)
+            type: formData.status.toUpperCase(),
             category: formData.category,
             description: formData.description,
             area: Number(formData.area),
@@ -148,6 +154,8 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
             year_built: Number(formData.yearBuilt),
             images: images,
             amenities: formData.amenities,
+            lat: Number(formData.lat),
+            lng: Number(formData.lng),
             slug: formData.title.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, ''),
         };
 
@@ -155,22 +163,35 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
             let result;
             if (mode === 'create') {
                 result = await createProperty(propertyData);
+                if (result.success) {
+                    setToast({ message: dict.form.successCreate, type: 'success' });
+                }
             } else {
                 result = await updateProperty(property?.id!, propertyData);
+                if (result.success) {
+                    setToast({ message: dict.form.successUpdate, type: 'success' });
+                }
             }
 
             if (result.success) {
-                router.push('/admin/properties');
-                router.refresh();
+                setTimeout(() => {
+                    router.push('/admin/properties');
+                    router.refresh();
+                }, 3000);
             } else {
                 throw new Error(result.error);
             }
         } catch (error: any) {
             console.error('Error saving property:', error);
-            alert(`Error saving property: ${error.message}`);
+            setToast({ message: dict.form.error.replace('{message}', error.message), type: 'error' });
+            setTimeout(() => setToast({ message: '', type: null }), 5000);
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleLocationChange = (lat: number, lng: number) => {
+        setFormData((prev: any) => ({ ...prev, lat, lng }));
     };
 
     return (
@@ -182,24 +203,24 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                         <div className="w-8 h-8 rounded-full bg-hint-green flex items-center justify-center text-nordic">
                             <span className="material-icons text-lg">info</span>
                         </div>
-                        <h2 className="text-xl font-bold text-nordic">Basic Information</h2>
+                        <h2 className="text-xl font-bold text-nordic">{dict.form.basicInfoLabel}</h2>
                     </div>
                     <div className="p-8 space-y-6">
                         <div className="group">
-                            <label className="block text-sm font-medium text-nordic mb-1.5" htmlFor="title">Property Title <span className="text-red-500">*</span></label>
+                            <label className="block text-sm font-medium text-nordic mb-1.5" htmlFor="title">{dict.form.titleLabel} <span className="text-red-500">*</span></label>
                             <input
                                 className="w-full text-base px-4 py-2.5 rounded-md border-gray-200 bg-white text-nordic placeholder-gray-400 focus:ring-1 focus:ring-mosque focus:border-mosque transition-all"
                                 id="title"
                                 value={formData.title}
                                 onChange={handleInputChange}
-                                placeholder="e.g. Modern Penthouse with Ocean View"
+                                placeholder={dict.form.placeholderTitle}
                                 type="text"
                                 required
                             />
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div>
-                                <label className="block text-sm font-medium text-nordic mb-1.5" htmlFor="price">Price <span className="text-red-500">*</span></label>
+                                <label className="block text-sm font-medium text-nordic mb-1.5" htmlFor="price">{dict.form.priceLabel} <span className="text-red-500">*</span></label>
                                 <div className="relative">
                                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
                                     <input
@@ -207,36 +228,36 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                                         id="price"
                                         value={formData.price}
                                         onChange={handleInputChange}
-                                        placeholder="0.00"
+                                        placeholder={dict.form.placeholderPrice}
                                         type="number"
                                         required
                                     />
                                 </div>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-nordic mb-1.5" htmlFor="status">Status</label>
+                                <label className="block text-sm font-medium text-nordic mb-1.5" htmlFor="status">{dict.form.statusLabel}</label>
                                 <select
                                     className="w-full px-4 py-2.5 rounded-md border-gray-200 bg-white text-nordic focus:ring-1 focus:ring-mosque focus:border-mosque transition-all text-base cursor-pointer"
                                     id="status"
                                     value={formData.status}
                                     onChange={handleInputChange}
                                 >
-                                    <option value="SALE">For Sale</option>
-                                    <option value="RENT">For Rent</option>
+                                    <option value="SALE">{dict.form.statusSale}</option>
+                                    <option value="RENT">{dict.form.statusRent}</option>
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-nordic mb-1.5" htmlFor="category">Property Type</label>
+                                <label className="block text-sm font-medium text-nordic mb-1.5" htmlFor="category">{dict.form.typeLabel}</label>
                                 <select
                                     className="w-full px-4 py-2.5 rounded-md border-gray-200 bg-white text-nordic focus:ring-1 focus:ring-mosque focus:border-mosque transition-all text-base cursor-pointer"
                                     id="category"
                                     value={formData.category}
                                     onChange={handleInputChange}
                                 >
-                                    <option value="Apartment">Apartment</option>
-                                    <option value="House">House</option>
-                                    <option value="Villa">Villa</option>
-                                    <option value="Commercial">Commercial</option>
+                                    <option value="Apartment">{dict.form.typeApartment}</option>
+                                    <option value="House">{dict.form.typeHouse}</option>
+                                    <option value="Villa">{dict.form.typeVilla}</option>
+                                    <option value="Commercial">{dict.form.typeCommercial}</option>
                                 </select>
                             </div>
                         </div>
@@ -249,7 +270,7 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                         <div className="w-8 h-8 rounded-full bg-hint-green flex items-center justify-center text-nordic">
                             <span className="material-icons text-lg">description</span>
                         </div>
-                        <h2 className="text-xl font-bold text-nordic">Description</h2>
+                        <h2 className="text-xl font-bold text-nordic">{dict.form.descriptionLabel}</h2>
                     </div>
                     <div className="p-8">
                         <textarea
@@ -257,7 +278,7 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                             id="description"
                             value={formData.description}
                             onChange={handleInputChange}
-                            placeholder="Describe the property features, neighborhood, and unique selling points..."
+                            placeholder={dict.form.descriptionLabel + "..."}
                         ></textarea>
                     </div>
                 </div>
@@ -269,15 +290,15 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                             <div className="w-8 h-8 rounded-full bg-hint-green flex items-center justify-center text-nordic">
                                 <span className="material-icons text-lg">image</span>
                             </div>
-                            <h2 className="text-xl font-bold text-nordic">Gallery</h2>
+                            <h2 className="text-xl font-bold text-nordic">{dict.form.galleryLabel}</h2>
                         </div>
                         <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded">JPG, PNG, WEBP</span>
                     </div>
                     <div className="p-8">
                         <div
                             className={`relative border-2 border-dashed rounded-xl p-10 text-center transition-all cursor-pointer group ${isDragging
-                                    ? 'bg-hint-green/20 border-mosque shadow-inner scale-[0.99]'
-                                    : 'border-gray-300 bg-gray-50/50 hover:bg-hint-green/10 hover:border-mosque/40'
+                                ? 'bg-hint-green/20 border-mosque shadow-inner scale-[0.99]'
+                                : 'border-gray-300 bg-gray-50/50 hover:bg-hint-green/10 hover:border-mosque/40'
                                 }`}
                             onClick={() => fileInputRef.current?.click()}
                             onDragOver={handleDragOver}
@@ -301,7 +322,7 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                                 </div>
                                 <div className="space-y-1">
                                     <p className={`text-base font-semibold transition-colors ${isDragging ? 'text-mosque' : 'text-nordic'}`}>
-                                        {isDragging ? 'Drop images here' : 'Click or drag images here'}
+                                        {isDragging ? dict.form.dropHere : dict.form.dragDrop}
                                     </p>
                                     <p className="text-xs text-gray-400">Max file size 5MB per image</p>
                                 </div>
@@ -323,7 +344,7 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                                             </button>
                                         </div>
                                         {index === 0 && (
-                                            <span className="absolute top-2 left-2 bg-mosque text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm uppercase tracking-wider">Main</span>
+                                            <span className="absolute top-2 left-2 bg-mosque text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm uppercase tracking-wider">{dict.form.mainImage}</span>
                                         )}
                                     </div>
                                 ))}
@@ -340,20 +361,54 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                         <div className="w-8 h-8 rounded-full bg-hint-green flex items-center justify-center text-nordic">
                             <span className="material-icons text-lg">place</span>
                         </div>
-                        <h2 className="text-lg font-bold text-nordic">Location</h2>
+                        <h2 className="text-lg font-bold text-nordic">{dict.form.location}</h2>
                     </div>
                     <div className="p-6 space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-nordic mb-1.5" htmlFor="location">Address</label>
+                            <label className="block text-sm font-medium text-nordic mb-1.5" htmlFor="location">{dict.table.details}</label>
                             <input
                                 className="w-full px-4 py-2.5 rounded-md border-gray-200 bg-white text-nordic placeholder-gray-400 focus:ring-1 focus:ring-mosque focus:border-mosque transition-all text-sm"
                                 id="location"
                                 value={formData.location}
                                 onChange={handleInputChange}
-                                placeholder="Street Address, City, Zip"
+                                placeholder={dict.form.placeholderLocation}
                                 type="text"
                                 required
                             />
+                        </div>
+
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between gap-3">
+                                <h3 className="text-sm font-bold text-nordic uppercase tracking-wider text-xs text-gray-500">{dict.form.location}</h3>
+                                <span className="text-[10px] text-gray-400 italic">{dict.form.mapHint}</span>
+                            </div>
+
+                            <DynamicAdminMap lat={Number(formData.lat)} lng={Number(formData.lng)} onChange={handleLocationChange} />
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="text-xs text-gray-500 font-medium mb-1 block" htmlFor="lat">{dict.form.latitude}</label>
+                                    <input
+                                        className="w-full text-left px-3 py-2 rounded border-gray-200 bg-gray-50 text-nordic focus:bg-white focus:ring-1 focus:ring-mosque focus:border-mosque transition-all text-sm"
+                                        id="lat"
+                                        value={formData.lat}
+                                        onChange={handleInputChange}
+                                        type="number"
+                                        step="any"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-xs text-gray-500 font-medium mb-1 block" htmlFor="lng">{dict.form.longitude}</label>
+                                    <input
+                                        className="w-full text-left px-3 py-2 rounded border-gray-200 bg-gray-50 text-nordic focus:bg-white focus:ring-1 focus:ring-mosque focus:border-mosque transition-all text-sm"
+                                        id="lng"
+                                        value={formData.lng}
+                                        onChange={handleInputChange}
+                                        type="number"
+                                        step="any"
+                                    />
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -364,12 +419,12 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                         <div className="w-8 h-8 rounded-full bg-hint-green flex items-center justify-center text-nordic">
                             <span className="material-icons text-lg">straighten</span>
                         </div>
-                        <h2 className="text-lg font-bold text-nordic">Details</h2>
+                        <h2 className="text-lg font-bold text-nordic">{dict.form.detailsLabel}</h2>
                     </div>
                     <div className="p-6 space-y-6">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="group">
-                                <label className="text-xs text-gray-500 font-medium mb-1 block" htmlFor="area">Area (m²)</label>
+                                <label className="text-xs text-gray-500 font-medium mb-1 block" htmlFor="area">{dict.form.areaLabel}</label>
                                 <input
                                     className="w-full text-left px-3 py-2 rounded border-gray-200 bg-gray-50 text-nordic focus:bg-white focus:ring-1 focus:ring-mosque focus:border-mosque transition-all text-sm"
                                     id="area"
@@ -380,13 +435,13 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                                 />
                             </div>
                             <div className="group">
-                                <label className="text-xs text-gray-500 font-medium mb-1 block" htmlFor="yearBuilt">Year Built</label>
+                                <label className="text-xs text-gray-500 font-medium mb-1 block" htmlFor="yearBuilt">{dict.form.yearLabel}</label>
                                 <input
                                     className="w-full text-left px-3 py-2 rounded border-gray-200 bg-gray-50 text-nordic focus:bg-white focus:ring-1 focus:ring-mosque focus:border-mosque transition-all text-sm"
                                     id="yearBuilt"
                                     value={formData.yearBuilt}
                                     onChange={handleInputChange}
-                                    placeholder="YYYY"
+                                    placeholder={dict.form.placeholderYear}
                                     type="number"
                                 />
                             </div>
@@ -396,9 +451,9 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
 
                         <div className="space-y-4">
                             {[
-                                { id: 'beds', label: 'Bedrooms', icon: 'bed' },
-                                { id: 'baths', label: 'Bathrooms', icon: 'shower' },
-                                { id: 'garage', label: 'Garage', icon: 'directions_car' }
+                                { id: 'beds', label: dict.form.bedsLabel, icon: 'bed' },
+                                { id: 'baths', label: dict.form.bathsLabel, icon: 'shower' },
+                                { id: 'garage', label: dict.form.garageLabel, icon: 'directions_car' }
                             ].map(item => (
                                 <div key={item.id} className="flex items-center justify-between">
                                     <label className="text-sm font-medium text-nordic flex items-center gap-2">
@@ -424,17 +479,22 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                         <hr className="border-gray-100" />
 
                         <div>
-                            <h3 className="text-sm font-bold text-nordic mb-3 uppercase tracking-wider text-xs text-gray-500">Amenities</h3>
+                            <h3 className="text-sm font-bold text-nordic mb-3 uppercase tracking-wider text-xs text-gray-500">{dict.form.amenitiesLabel}</h3>
                             <div className="space-y-2">
-                                {['Swimming Pool', 'Garden', 'Air Conditioning', 'Smart Home'].map(amenity => (
-                                    <label key={amenity} className="flex items-center gap-2.5 cursor-pointer group">
+                                {[
+                                    { id: 'Swimming Pool', label: dict.form.amenityPool },
+                                    { id: 'Garden', label: dict.form.amenityGarden },
+                                    { id: 'Air Conditioning', label: dict.form.amenityAC },
+                                    { id: 'Smart Home', label: dict.form.amenitySmart }
+                                ].map(amenity => (
+                                    <label key={amenity.id} className="flex items-center gap-2.5 cursor-pointer group">
                                         <input
                                             className="w-4 h-4 text-mosque border-gray-300 rounded focus:ring-mosque"
                                             type="checkbox"
-                                            checked={formData.amenities.includes(amenity)}
-                                            onChange={() => handleAmenityToggle(amenity)}
+                                            checked={formData.amenities.includes(amenity.id)}
+                                            onChange={() => handleAmenityToggle(amenity.id)}
                                         />
-                                        <span className="text-sm text-gray-700 group-hover:text-nordic transition-colors">{amenity}</span>
+                                        <span className="text-sm text-gray-700 group-hover:text-nordic transition-colors">{amenity.label}</span>
                                     </label>
                                 ))}
                             </div>
@@ -446,7 +506,7 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                             className="w-full py-3 rounded-lg bg-mosque hover:bg-nordic text-white font-medium shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
                         >
                             <span className="material-icons text-sm">{loading ? 'sync' : 'save'}</span>
-                            {loading ? 'Saving...' : 'Save Property'}
+                            {loading ? dict.form.savingButton : dict.form.saveButton}
                         </button>
 
                         <button
@@ -455,11 +515,33 @@ export default function PropertyForm({ property, mode }: PropertyFormProps) {
                             className="w-full py-3 rounded-lg border border-gray-300 bg-white text-nordic font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
                         >
                             <span className="material-icons text-sm">close</span>
-                            Cancel
+                            {dict.form.cancelButton}
                         </button>
                     </div>
                 </div>
             </div>
+
+            {/* Toast Notification */}
+            {toast.type && (
+                <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[100] animate-in fade-in slide-in-from-bottom-5 duration-300">
+                    <div className={`px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 border ${toast.type === 'success'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                        : 'bg-red-50 border-red-200 text-red-800'
+                        }`}>
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${toast.type === 'success' ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'
+                            }`}>
+                            <span className="material-icons">{toast.type === 'success' ? 'check_circle' : 'error'}</span>
+                        </div>
+                        <div>
+                            <p className="font-bold text-base">{toast.type === 'success' ? (mode === 'create' ? dict.form.successCreate : dict.form.successUpdate) : (dict.form.errorHeader || 'Error')}</p>
+                            <p className="text-sm opacity-90">{toast.message}</p>
+                        </div>
+                        {toast.type === 'success' && (
+                            <div className="ml-4 w-6 h-6 border-2 border-emerald-200 border-t-emerald-600 rounded-full animate-spin"></div>
+                        )}
+                    </div>
+                </div>
+            )}
         </form>
     );
 }

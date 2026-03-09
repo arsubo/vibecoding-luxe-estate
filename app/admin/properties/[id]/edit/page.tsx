@@ -3,6 +3,8 @@ import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Property } from '@/lib/mock-data';
+import { getDictionary } from '@/lib/dictionaries';
+import { cookies } from 'next/headers';
 
 // Helper to fetch property (similar to lib/properties.ts but using ID)
 async function getPropertyById(id: string): Promise<Property | null> {
@@ -46,6 +48,10 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
     const { id } = await params;
     const property = await getPropertyById(id);
 
+    const cookieStore = await cookies();
+    const locale = cookieStore.get('LOCALE')?.value || 'en';
+    const dict = await getDictionary(locale);
+
     if (!property) {
         notFound();
     }
@@ -70,7 +76,7 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
                 </div>
             </header>
 
-            <PropertyForm mode="edit" property={property} />
+            <PropertyForm mode="edit" property={property} dict={dict.admin.properties} />
         </main>
     );
 }
