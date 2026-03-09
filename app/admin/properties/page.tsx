@@ -115,10 +115,13 @@ export default async function AdminPropertiesPage({
                         amenitiesDict={dict.amenities}
                     />
                     {/* Placeholder — add /admin/properties/new when ready */}
-                    <button className="bg-mosque hover:bg-mosque/90 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-md transition-all hover:-translate-y-0.5 inline-flex items-center gap-2">
+                    <Link
+                        href="/admin/properties/new"
+                        className="bg-mosque hover:bg-mosque/90 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-md transition-all hover:-translate-y-0.5 inline-flex items-center gap-2"
+                    >
                         <span className="material-icons text-base">add</span>
                         {adminDict.addNew}
-                    </button>
+                    </Link>
                 </div>
             </div>
 

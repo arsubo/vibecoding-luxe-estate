@@ -32,6 +32,13 @@ export function PropertyActions({ propertyId, slug, dict }: { propertyId: string
             >
                 <span className="material-icons text-xl">open_in_new</span>
             </Link>
+            <Link
+                href={`/admin/properties/${propertyId}/edit`}
+                className="p-2 rounded-lg text-gray-400 hover:text-mosque hover:bg-[#D9ECC8]/40 transition-all"
+                title={dict.edit}
+            >
+                <span className="material-icons text-xl">edit</span>
+            </Link>
             <button
                 onClick={handleDelete}
                 disabled={loading}

@@ -173,6 +173,7 @@
             "prev": "Précédent",
             "next": "Suivant",
             "delete": "Supprimer la Propriété",
+            "edit": "Modifier la propriété",
             "view": "Voir la Propriété",
             "confirmDelete": "Cliquez à nouveau pour confirmer"
         }

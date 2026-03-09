@@ -173,6 +173,7 @@
             "prev": "Previous",
             "next": "Next",
             "delete": "Delete Property",
+            "edit": "Edit Property",
             "view": "View Property",
             "confirmDelete": "Click again to confirm"
         }

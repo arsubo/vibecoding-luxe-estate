@@ -7,9 +7,11 @@ export interface Property {
     price: number;
     priceFormatted: string;
     type: PropertyType;
+    category?: string;
     beds: number;
     baths: number;
     area: number;
+    yearBuilt?: number;
     badge?: string;
     isFeatured?: boolean;
     slug?: string;
